@@ -70,10 +70,14 @@ const CSS = `
 }
 .sl-auth{
   position:relative; min-height:100vh; min-height:100dvh;
-  background:var(--bg); color:var(--ink); overflow-x:hidden;
+  background:var(--bg) url('/jinan-bg.png') center center / cover no-repeat;
+  color:var(--ink); overflow-x:hidden;
   font-family:Inter,ui-sans-serif,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased;
 }
+/* 与首页同款：右侧压暗，保证表单卡上的字始终清楚 */
+.sl-auth::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(5,7,14,0) 0%,rgba(5,7,14,.12) 38%,rgba(5,7,14,.55) 100%)}
 /* ── 背景：网格 + 三团光晕（纯 CSS） ───────────────────── */
 .sl-auth .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .sl-auth .bg .grid{
@@ -110,7 +114,12 @@ const CSS = `
   align-items:center;gap:48px;max-width:1240px;margin:0 auto;
   padding:46px clamp(24px,4vw,64px);
 }
-.sl-auth .brand{max-width:540px}
+.sl-auth .brand{
+  max-width:540px;
+  /* 左栏压一层局部暗化：城市图本身很亮很花，文字直接压上去两种主题都发飘 */
+  padding:28px 32px;border-radius:24px;
+  background:linear-gradient(100deg,rgba(5,7,14,.72),rgba(5,7,14,.34) 72%,transparent);
+}
 .sl-auth .logo{display:flex;align-items:center;gap:12px;margin-bottom:38px}
 .sl-auth .mark{
   width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;
@@ -150,9 +159,18 @@ const CSS = `
   background:var(--card);border:1px solid var(--card-brd);
   border-radius:26px;padding:30px 30px 26px;
   box-shadow:var(--card-sh);
-  backdrop-filter:blur(22px) saturate(140%);
-  -webkit-backdrop-filter:blur(22px) saturate(140%);
+  backdrop-filter:blur(26px) saturate(140%);
+  -webkit-backdrop-filter:blur(26px) saturate(140%);
 }
+.sl-auth .card::before{content:'';position:absolute;left:10%;right:10%;top:0;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,#6366F1 0%,#22D3EE 55%,#A855F7 100%);opacity:.92}
+/* 城市夜景是固定深色的局部区域：左栏文字在浅色主题下也必须保持浅色，
+   否则 var(--ink) 被刷成深色 → 深字压深底看不清（与首页首屏同样的问题） */
+.sl-auth[data-theme="light"] .brand h1{color:#F2F5FC}
+.sl-auth[data-theme="light"] .brand .tag,
+.sl-auth[data-theme="light"] .brand .points li,
+.sl-auth[data-theme="light"] .brand .copy{color:#AEBBD0}
+/* 浅色主题下卡片保持白卡，深字配白底， readability 优先（城市图只做背景） */
 .sl-auth .card-h{margin-bottom:20px}
 .sl-auth .card-h b{display:block;font-size:20px;font-weight:800;letter-spacing:.02em;color:var(--ink)}
 .sl-auth .card-h span{display:block;font-size:12.5px;color:var(--ink-mute);margin-top:7px;letter-spacing:.02em}
