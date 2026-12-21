@@ -70,7 +70,9 @@ const CSS = `
 }
 .sl-auth{
   position:relative; min-height:100vh; min-height:100dvh;
-  /* 115% 放大 + 92% 右推，与首页首屏一致：山峰完整露在卡片左侧、无黑边 */
+  isolation:isolate; /* 视频用 z-index:-1，必须关在里面，不能被根背景吃掉 */
+  /* 115% 放大 + 92% 右推，与首页首屏一致：山峰完整露在卡片左侧、无黑边。
+     同时是视频加载失败时的兜底画面。 */
   background:var(--bg) url('/jinan-bg.png') 92% center / 115% auto no-repeat;
   color:var(--ink); overflow-x:hidden;
   font-family:Inter,ui-sans-serif,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
@@ -79,6 +81,32 @@ const CSS = `
 /* 与首页同款：右侧压暗，保证表单卡上的字始终清楚 */
 .sl-auth::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
   background:linear-gradient(90deg,rgba(5,7,14,0) 0%,rgba(5,7,14,.12) 38%,rgba(5,7,14,.55) 100%)}
+/* ── 动态城市背景：视频层 + 光点，构图算法与首页一致 ─────── */
+.sl-auth .hero-media{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#05070E}
+.sl-auth .hero-video-wrap{
+  position:absolute;inset:0;transform-origin:72% 52%;
+  animation:slHeroPush 24s ease-in-out infinite alternate;
+}
+.sl-auth .hero-video{
+  position:absolute;left:92%;top:50%;
+  width:115%;height:auto;min-height:100%;
+  max-width:none; /* Tailwind preflight 给 video 设了 max-width:100%，会把 115% 压回去 */
+  transform:translate(-92%,-50%);
+  object-fit:cover;object-position:center;display:block;
+}
+@keyframes slHeroPush{from{transform:scale(1)}to{transform:scale(1.045)}}
+.sl-auth .hero-sparks{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.sl-auth .hero-sparks i{
+  position:absolute;width:3px;height:3px;border-radius:50%;background:#DCE9FF;
+  box-shadow:0 0 10px 2px rgba(160,190,255,.65);opacity:0;
+  animation:slTwinkle 5.2s ease-in-out infinite;
+}
+.sl-auth .hero-sparks i:nth-child(1){left:18%;top:25%;animation-delay:0s}
+.sl-auth .hero-sparks i:nth-child(2){left:31%;top:42%;animation-delay:1.1s}
+.sl-auth .hero-sparks i:nth-child(3){left:46%;top:18%;animation-delay:2.3s}
+.sl-auth .hero-sparks i:nth-child(4){left:59%;top:51%;animation-delay:3.4s}
+.sl-auth .hero-sparks i:nth-child(5){left:71%;top:31%;animation-delay:4.2s}
+@keyframes slTwinkle{0%,100%{opacity:0;transform:scale(.6)}45%{opacity:.8;transform:scale(1.35)}}
 /* ── 背景：网格 + 三团光晕（纯 CSS） ───────────────────── */
 .sl-auth .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .sl-auth .bg .grid{
@@ -96,6 +124,10 @@ const CSS = `
   background:radial-gradient(circle,rgba(34,211,238,.55),transparent 68%)}
 .sl-auth .bg .g3{width:820px;height:560px;left:34%;bottom:-340px;opacity:var(--glow-c);
   background:radial-gradient(circle,rgba(139,92,246,.55),transparent 70%)}
+@keyframes slGlowDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(36px,-24px,0)}}
+.sl-auth .bg .g1{animation:slGlowDrift 19s ease-in-out infinite alternate}
+.sl-auth .bg .g2{animation:slGlowDrift 23s ease-in-out infinite alternate-reverse}
+.sl-auth .bg .g3{animation:slGlowDrift 27s ease-in-out infinite alternate}
 
 /* ── 主题切换按钮 ─────────────────────────────────────── */
 .sl-auth .theme-btn{
@@ -269,6 +301,9 @@ const CSS = `
 @media (max-width:960px){
   /* 竖屏同首页：焦点对准超然楼那段（10%），卡片压到约 340px 让城市露全 */
   .sl-auth{background-position:10% top}
+  .sl-auth .hero-video{left:0;top:0;width:100%;height:100%;min-height:0;transform:none;object-position:10% top}
+  .sl-auth .hero-video-wrap{transform-origin:50% 20%}
+  .sl-auth .hero-sparks i:nth-child(n+4){display:none}
   .sl-auth .shell{
     grid-template-columns:1fr;gap:26px;align-content:center;
     padding:270px 18px 40px;
@@ -284,7 +319,8 @@ const CSS = `
   .sl-auth .shell{padding:58px 14px 32px}
 }
 @media (prefers-reduced-motion:reduce){
-  .sl-auth .brand,.sl-auth .card{animation:none}
+  .sl-auth .brand,.sl-auth .card,.sl-auth .hero-video-wrap,
+  .sl-auth .hero-sparks i,.sl-auth .bg .glow{animation:none}
   .sl-auth .tabs .knob{transition:none}
 }
 `;
@@ -319,6 +355,27 @@ export default function Auth({ onAuthSuccess }: AuthProps) {
       if (mq.removeEventListener) mq.removeEventListener('change', sync);
       else mq.removeListener(sync);
     };
+  }, []);
+
+  // 动态背景：只在可见时播放；自动播放被拒 / 省流量 / 减弱动画时回退静态 PNG
+  useEffect(() => {
+    const media = document.querySelector<HTMLElement>('.sl-auth .hero-media');
+    const video = document.querySelector<HTMLVideoElement>('.sl-auth .hero-video');
+    if (!media || !video) return;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const saveData = !!((navigator as any).connection && (navigator as any).connection.saveData);
+    if (reduce || saveData) { media.style.display = 'none'; return; }
+    let visible = true;
+    const sync = () => {
+      if (!visible || document.hidden) { video.pause(); return; }
+      const p = video.play();
+      if (p && typeof (p as any).catch === 'function') (p as any).catch(() => { media.style.display = 'none'; });
+    };
+    const io = new IntersectionObserver(es => { visible = !!es[0].isIntersecting; sync(); }, { threshold: .05 });
+    io.observe(media);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+    return () => { io.disconnect(); document.removeEventListener('visibilitychange', sync); video.pause(); };
   }, []);
 
   const theme: 'dark' | 'light' = pref === 'auto' ? (sysLight ? 'light' : 'dark') : pref;
@@ -425,6 +482,16 @@ export default function Auth({ onAuthSuccess }: AuthProps) {
   return (
     <div className="sl-auth" data-theme={theme}>
       <style>{CSS}</style>
+
+      {/* 动态城市背景：视频 + 光点；静态 PNG 作为 poster / 加载失败兜底 */}
+      <div className="hero-media" aria-hidden="true">
+        <div className="hero-video-wrap">
+          <video className="hero-video" autoPlay muted loop playsInline preload="metadata" poster="/jinan-bg.png" disablePictureInPicture>
+            <source src="/jinan-bg.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+      <div className="hero-sparks" aria-hidden="true"><i /><i /><i /><i /><i /></div>
 
       {/* 背景层：网格 + 三团光晕，纯 CSS */}
       <div className="bg" aria-hidden="true">

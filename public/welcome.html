@@ -578,6 +578,36 @@ html[data-theme="light"] .cta-box{
   content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
   background:linear-gradient(90deg,rgba(5,7,14,0) 0%,rgba(5,7,14,.10) 42%,rgba(5,7,14,.48) 100%);
 }
+/* ── 动态城市背景 ──────────────────────────────────────
+   视频在下、静态 PNG 是 poster 兼兜底：视频加载/自动播放失败时画面仍是原来的城市图。
+   桌面沿用图片版「115% 宽 + 92% 焦点」构图：元素放在 left:92%，再用
+   translateX(-92%) 按自身宽度回拉，等价于 background-position:92% center。
+   手机沿用 cover + 10% top，超然楼完整露出。 */
+.hero-media{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none;background:#05070E}
+.hero-video-wrap{
+  position:absolute;inset:0;transform-origin:72% 52%;
+  animation:heroSlowPush 24s ease-in-out infinite alternate;
+}
+.hero-video{
+  position:absolute;left:92%;top:50%;
+  width:115%;height:auto;min-height:100%;
+  transform:translate(-92%,-50%);
+  object-fit:cover;object-position:center;display:block;
+}
+@keyframes heroSlowPush{from{transform:scale(1)}to{transform:scale(1.045)}}
+/* 城市灯光上的细小光点：只加几颗，避免像屏保 */
+.hero-sparks{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.hero-sparks i{
+  position:absolute;width:3px;height:3px;border-radius:50%;background:#DCE9FF;
+  box-shadow:0 0 10px 2px rgba(160,190,255,.65);opacity:0;
+  animation:heroTwinkle 5.2s ease-in-out infinite;
+}
+.hero-sparks i:nth-child(1){left:19%;top:27%;animation-delay:0s}
+.hero-sparks i:nth-child(2){left:33%;top:41%;animation-delay:1.1s}
+.hero-sparks i:nth-child(3){left:47%;top:19%;animation-delay:2.3s}
+.hero-sparks i:nth-child(4){left:58%;top:52%;animation-delay:3.4s}
+.hero-sparks i:nth-child(5){left:72%;top:33%;animation-delay:4.2s}
+@keyframes heroTwinkle{0%,100%{opacity:0;transform:scale(.6)}45%{opacity:.8;transform:scale(1.35)}}
 .login-stage{
   width:100%; max-width:var(--maxw); margin:0 auto; padding:0 28px;
   display:flex; justify-content:flex-end;
@@ -590,13 +620,17 @@ html[data-theme="light"] .cta-box{
   box-shadow:0 36px 90px -32px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.09);
   backdrop-filter:blur(26px) saturate(140%);
   -webkit-backdrop-filter:blur(26px) saturate(140%);
+  animation:slLoginIn .75s .1s cubic-bezier(.22,.8,.3,1) both;
 }
-/* 卡片顶部的靛→青→紫渐变细线（设计稿里的那道高光） */
+@keyframes slLoginIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+/* 卡片顶部的靛→青→紫渐变细线（设计稿里的那道高光），缓慢流光 */
 .login-card::before{
   content:''; position:absolute; left:10%; right:10%; top:0; height:2px; border-radius:2px;
-  background:linear-gradient(90deg,#6366F1 0%,#22D3EE 55%,#A855F7 100%);
-  opacity:.92;
+  background:linear-gradient(90deg,#6366F1 0%,#22D3EE 45%,#A855F7 70%,#6366F1 100%);
+  background-size:200% 100%;opacity:.92;
+  animation:slCardShine 7s linear infinite;
 }
+@keyframes slCardShine{from{background-position:0% 0}to{background-position:200% 0}}
 .login-brand{display:flex;align-items:center;justify-content:center;gap:11px;margin-bottom:28px}
 .login-seal{
   width:42px;height:42px;border-radius:12px;flex:none;
@@ -686,6 +720,10 @@ html[data-theme="light"] .login-go{color:#fff}
     align-items:flex-end;
   }
   .login-hero::before{background:linear-gradient(180deg,rgba(5,7,14,0) 0%,rgba(5,7,14,.22) 32%,rgba(5,7,14,.70) 100%)}
+  /* 手机 cover 与 object-fit:cover 百分比语义一致，直接照搬 10% top */
+  .hero-video{left:0;top:0;width:100%;height:100%;min-height:0;transform:none;object-position:10% top}
+  .hero-video-wrap{transform-origin:50% 20%}
+  .hero-sparks i:nth-child(n+4){display:none}
   .login-stage{justify-content:center;padding:0 18px}
   .login-card{max-width:450px;padding:16px 16px 14px}
   .login-more{display:none}
@@ -752,6 +790,15 @@ html[data-theme="light"] .login-go{color:#fff}
 
   <!-- ══ 首屏：济南城市背景 + 玻璃登录卡 ══ -->
   <header class="hero login-hero" id="login">
+    <!-- 动态城市背景：视频 + 光点；静态 PNG 作为 poster / 加载失败兜底 -->
+    <div class="hero-media" aria-hidden="true">
+      <div class="hero-video-wrap">
+        <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="/jinan-bg.png" disablePictureInPicture>
+          <source src="/jinan-bg.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+    <div class="hero-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="login-stage">
       <div class="login-card">
         <div class="login-brand">
@@ -1113,6 +1160,30 @@ html[data-theme="light"] .login-go{color:#fff}
         else if (location.hash !== '#login') { e.preventDefault(); location.hash = 'login'; }
       });
     });
+  })();
+
+  // 动态背景：只在首屏可见时播放；自动播放被拒 / 省流量 / 减弱动画时回退静态 PNG
+  (function(){
+    var media = document.querySelector('.hero-media');
+    var video = media && media.querySelector('video');
+    if (!media || !video) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var saveData = !!(navigator.connection && navigator.connection.saveData);
+    if (reduce || saveData) { media.style.display = 'none'; return; }
+    var visible = true;
+    function sync(){
+      if (!visible || document.hidden) { video.pause(); return; }
+      var p = video.play();
+      if (p && typeof p.catch === 'function') p.catch(function(){ media.style.display = 'none'; });
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function(es){
+        visible = !!es[0].isIntersecting; sync();
+      }, { threshold: .05 }).observe(media);
+    }
+    document.addEventListener('visibilitychange', sync);
+    sync();
+    window.__heroVideoReady = true;
   })();
 
   // 诊断标记：脚本完整跑到底才会被置为 true（自动化测试用它判断有没有中途抛错）
