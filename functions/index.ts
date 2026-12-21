@@ -31,8 +31,8 @@ async function serveLanding(context: any): Promise<Response | null> {
         status: 200,
         headers: {
           "Content-Type": "text/html; charset=utf-8",
-          // 落地页会随版本更新，但又不想每次都回源 —— 让 CDN 缓存 5 分钟即可
-          "Cache-Control": "public, max-age=300",
+          // 落地页会随版本更新：强制每次回源校验，避免浏览器 / CDN 缓存旧版
+          "Cache-Control": "public, max-age=0, must-revalidate",
         },
       });
     } catch (_) {

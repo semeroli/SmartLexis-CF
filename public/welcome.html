@@ -406,8 +406,9 @@ footer .mark svg{width:13px;height:13px;stroke:#fff}
   footer .wrap{flex-direction:column;align-items:flex-start;gap:14px}
 }
 @media (prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important}
-  .reveal{opacity:1;transform:none}
+  html:not([data-motion="on"]) *{animation:none!important;transition:none!important}
+  html:not([data-motion="on"]) .reveal{opacity:1;transform:none}
+  [data-motion="on"] .hero-motion-tip{display:none}
 }
 
 /* ══════════════════════════════════════════════════
@@ -608,6 +609,20 @@ html[data-theme="light"] .cta-box{
 .hero-sparks i:nth-child(4){left:58%;top:52%;animation-delay:3.4s}
 .hero-sparks i:nth-child(5){left:72%;top:33%;animation-delay:4.2s}
 @keyframes heroTwinkle{0%,100%{opacity:0;transform:scale(.6)}45%{opacity:.8;transform:scale(1.35)}}
+/* 自动播放被拦时的提示：有些桌面浏览器（如夸克）需要先有一次点击 */
+.hero-motion-tip{
+  position:absolute;left:26px;bottom:22px;z-index:6;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:34px;padding:0 14px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(5,7,14,.62);color:#E9EEF8;
+  font-family:inherit;font-size:12.5px;letter-spacing:.04em;cursor:pointer;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 10px 30px -12px rgba(0,0,0,.8);
+  transition:border-color .2s,color .2s,transform .2s;
+}
+.hero-motion-tip:hover{color:#fff;border-color:rgba(255,255,255,.45);transform:translateY(-1px)}
+.hero-motion-tip[hidden]{display:none}
 .login-stage{
   width:100%; max-width:var(--maxw); margin:0 auto; padding:0 28px;
   display:flex; justify-content:flex-end;
@@ -724,6 +739,8 @@ html[data-theme="light"] .login-go{color:#fff}
   .hero-video{left:0;top:0;width:100%;height:100%;min-height:0;transform:none;object-position:10% top}
   .hero-video-wrap{transform-origin:50% 20%}
   .hero-sparks i:nth-child(n+4){display:none}
+  .hero-motion-tip{left:50%;right:auto;bottom:auto;top:74px;transform:translateX(-50%)}
+  .hero-motion-tip:hover{transform:translateX(-50%)}
   .login-stage{justify-content:center;padding:0 18px}
   .login-card{max-width:450px;padding:16px 16px 14px}
   .login-more{display:none}
@@ -799,6 +816,7 @@ html[data-theme="light"] .login-go{color:#fff}
       </div>
     </div>
     <div class="hero-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <button type="button" class="hero-motion-tip" id="motionTip" hidden>轻点开启动效</button>
     <div class="login-stage">
       <div class="login-card">
         <div class="login-brand">
@@ -1162,27 +1180,116 @@ html[data-theme="light"] .login-go{color:#fff}
     });
   })();
 
-  // 动态背景：只在首屏可见时播放；自动播放被拒 / 省流量 / 减弱动画时回退静态 PNG
+  // 动态背景：自动播放被拦时不隐藏画面，显示提示按钮，用户点一下即可播放。
+  // 省流量只在手机尺寸生效；系统减弱动画默认尊重，但提供「开启动效」手动覆盖。
   (function(){
     var media = document.querySelector('.hero-media');
     var video = media && media.querySelector('video');
+    var tip = document.getElementById('motionTip');
     if (!media || !video) return;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var saveData = !!(navigator.connection && navigator.connection.saveData);
-    if (reduce || saveData) { media.style.display = 'none'; return; }
+
+    var mqReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    var mqNarrow = window.matchMedia && window.matchMedia('(max-width: 960px)');
+    var reduce = !!(mqReduce && mqReduce.matches);
+    var saveData = !!(mqNarrow && mqNarrow.matches && navigator.connection && navigator.connection.saveData);
+    var force = false;
+    try { force = localStorage.getItem('sl-motion') === 'on'; } catch (e) {}
+    var enabled = !(reduce && !force);
+
+    function showTip(text){
+      if (!tip) return;
+      tip.textContent = text;
+      tip.hidden = false;
+    }
+    if (saveData) { media.style.display = 'none'; return; }
+    if (!enabled) {
+      media.style.display = 'none';
+      showTip('开启动效');
+      bindGesture();
+    }
+
+    var gestureBound = false;
+    function unbindGesture(){
+      if (!gestureBound) return;
+      gestureBound = false;
+      ['pointerdown','mousedown','touchstart','keydown','wheel'].forEach(function(ev){
+        window.removeEventListener(ev, onGesture);
+      });
+    }
+    function bindGesture(){
+      if (gestureBound) return;
+      gestureBound = true;
+      ['pointerdown','mousedown','touchstart','keydown','wheel'].forEach(function(ev){
+        window.addEventListener(ev, onGesture, { passive: true });
+      });
+    }
+    function started(){
+      unbindGesture();
+      if (tip) tip.hidden = true;
+    }
+    function start(){
+      if (!enabled) return;
+      var p;
+      try { p = video.play(); } catch (e) { bindGesture(); showTip('点击播放动态背景'); return; }
+      if (!p || typeof p.then !== 'function') { started(); return; }
+      p.then(started).catch(function(){
+        if (!video.paused) { started(); return; }
+        bindGesture();
+        showTip('点击播放动态背景');
+      });
+    }
+    function onGesture(){
+      if (!enabled) {
+        enabled = true;
+        force = true;
+        try { localStorage.setItem('sl-motion', 'on'); } catch (e) {}
+        document.documentElement.setAttribute('data-motion', 'on');
+        media.style.display = 'block';
+      }
+      start();
+    }
+
+    video.muted = true;
+    video.defaultMuted = true;
+    try { video.playsInline = true; } catch (e) {}
+
     var visible = true;
     function sync(){
       if (!visible || document.hidden) { video.pause(); return; }
-      var p = video.play();
-      if (p && typeof p.catch === 'function') p.catch(function(){ media.style.display = 'none'; });
+      start();
     }
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function(es){
-        visible = !!es[0].isIntersecting; sync();
-      }, { threshold: .05 }).observe(media);
+        visible = !!es[0].isIntersecting;
+        sync();
+      }, { threshold: .05 }).observe(media.querySelector('.hero-video-wrap') || media);
     }
     document.addEventListener('visibilitychange', sync);
-    sync();
+    if (!document.hidden) sync();
+
+    // 诊断：浏览器打开 /?diag=1 可看到当前播放状态（排查夸克等桌面端用）
+    window.__heroDiag = function(){
+      return {
+        ua: navigator.userAgent,
+        reduce: reduce, force: force, enabled: enabled, saveData: saveData,
+        narrow: !!(mqNarrow && mqNarrow.matches),
+        paused: video.paused, readyState: video.readyState,
+        currentTime: +video.currentTime.toFixed(2),
+        error: video.error ? video.error.code : 0,
+        videoWidth: video.videoWidth,
+        mediaDisplay: getComputedStyle(media).display,
+        wrapAnim: getComputedStyle(document.querySelector('.hero-video-wrap')).animationName,
+        sparkAnim: getComputedStyle(document.querySelector('.hero-sparks i')).animationName,
+      };
+    };
+    if (/[?&]diag=1/.test(location.search)) {
+      var box = document.createElement('pre');
+      box.style.cssText = 'position:fixed;left:12px;top:12px;z-index:99999;max-width:92vw;max-height:80vh;overflow:auto;margin:0;padding:12px;border-radius:12px;background:rgba(0,0,0,.86);color:#7CFFB2;font:12px/1.6 Consolas,monospace;white-space:pre-wrap';
+      document.body.appendChild(box);
+      var paint = function(){ box.textContent = JSON.stringify(window.__heroDiag(), null, 2); };
+      paint();
+      setInterval(paint, 600);
+    }
     window.__heroVideoReady = true;
   })();
 

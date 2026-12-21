@@ -107,6 +107,19 @@ const CSS = `
 .sl-auth .hero-sparks i:nth-child(4){left:59%;top:51%;animation-delay:3.4s}
 .sl-auth .hero-sparks i:nth-child(5){left:71%;top:31%;animation-delay:4.2s}
 @keyframes slTwinkle{0%,100%{opacity:0;transform:scale(.6)}45%{opacity:.8;transform:scale(1.35)}}
+/* 自动播放被拦时的提示：有些桌面浏览器（如夸克）需要先有一次点击 */
+.sl-auth .hero-motion-tip{
+  position:fixed;left:26px;bottom:22px;z-index:30;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:34px;padding:0 14px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.22);
+  background:rgba(5,7,14,.62);color:#E9EEF8;
+  font-family:inherit;font-size:12.5px;letter-spacing:.04em;cursor:pointer;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 10px 30px -12px rgba(0,0,0,.8);
+  transition:border-color .2s,color .2s,transform .2s;
+}
+.sl-auth .hero-motion-tip:hover{color:#fff;border-color:rgba(255,255,255,.45);transform:translateY(-1px)}
 /* ── 背景：网格 + 三团光晕（纯 CSS） ───────────────────── */
 .sl-auth .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .sl-auth .bg .grid{
@@ -304,6 +317,8 @@ const CSS = `
   .sl-auth .hero-video{left:0;top:0;width:100%;height:100%;min-height:0;transform:none;object-position:10% top}
   .sl-auth .hero-video-wrap{transform-origin:50% 20%}
   .sl-auth .hero-sparks i:nth-child(n+4){display:none}
+  .sl-auth .hero-motion-tip{left:50%;right:auto;bottom:auto;top:74px;transform:translateX(-50%)}
+  .sl-auth .hero-motion-tip:hover{transform:translateX(-50%)}
   .sl-auth .shell{
     grid-template-columns:1fr;gap:26px;align-content:center;
     padding:270px 18px 40px;
@@ -319,9 +334,13 @@ const CSS = `
   .sl-auth .shell{padding:58px 14px 32px}
 }
 @media (prefers-reduced-motion:reduce){
-  .sl-auth .brand,.sl-auth .card,.sl-auth .hero-video-wrap,
-  .sl-auth .hero-sparks i,.sl-auth .bg .glow{animation:none}
-  .sl-auth .tabs .knob{transition:none}
+  html:not([data-motion="on"]) .sl-auth .brand,
+  html:not([data-motion="on"]) .sl-auth .card,
+  html:not([data-motion="on"]) .sl-auth .hero-video-wrap,
+  html:not([data-motion="on"]) .sl-auth .hero-sparks i,
+  html:not([data-motion="on"]) .sl-auth .bg .glow{animation:none}
+  html:not([data-motion="on"]) .sl-auth .tabs .knob{transition:none}
+  [data-motion="on"] .sl-auth .hero-motion-tip{display:none}
 }
 `;
 
@@ -357,25 +376,87 @@ export default function Auth({ onAuthSuccess }: AuthProps) {
     };
   }, []);
 
-  // 动态背景：只在可见时播放；自动播放被拒 / 省流量 / 减弱动画时回退静态 PNG
+  // 动态背景：自动播放被拦时不隐藏画面，显示提示按钮，用户点一下即可播放。
+  const [motionTip, setMotionTip] = useState('');
+
   useEffect(() => {
     const media = document.querySelector<HTMLElement>('.sl-auth .hero-media');
     const video = document.querySelector<HTMLVideoElement>('.sl-auth .hero-video');
     if (!media || !video) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const saveData = !!((navigator as any).connection && (navigator as any).connection.saveData);
-    if (reduce || saveData) { media.style.display = 'none'; return; }
+
+    const mqReduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const mqNarrow = window.matchMedia?.('(max-width: 960px)');
+    const reduce = !!(mqReduce && mqReduce.matches);
+    const saveData = !!(mqNarrow && mqNarrow.matches && (navigator as any).connection && (navigator as any).connection.saveData);
+    let force = false;
+    try { force = localStorage.getItem('sl-motion') === 'on'; } catch (_) {}
+    let enabled = !(reduce && !force);
+    let gestureBound = false;
     let visible = true;
+
+    if (saveData) { media.style.display = 'none'; return; }
+    if (!enabled) {
+      media.style.display = 'none';
+      setMotionTip('开启动效');
+    }
+
+    const gestureEvents = ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'wheel'];
+    function onGesture() {
+      if (!enabled) {
+        enabled = true;
+        force = true;
+        try { localStorage.setItem('sl-motion', 'on'); } catch (_) {}
+        document.documentElement.setAttribute('data-motion', 'on');
+        media.style.display = 'block';
+      }
+      start();
+    }
+    const unbindGesture = () => {
+      if (!gestureBound) return;
+      gestureBound = false;
+      gestureEvents.forEach(ev => window.removeEventListener(ev as any, onGesture as any));
+    };
+    const bindGesture = () => {
+      if (gestureBound) return;
+      gestureBound = true;
+      gestureEvents.forEach(ev => window.addEventListener(ev as any, onGesture as any, { passive: true } as any));
+    };
+    const started = () => { unbindGesture(); setMotionTip(''); };
+    const start = () => {
+      if (!enabled) return;
+      let p: any;
+      try { p = video.play(); } catch (_) { bindGesture(); setMotionTip('点击播放动态背景'); return; }
+      if (!p || typeof p.then !== 'function') { started(); return; }
+      p.then(started).catch(() => {
+        if (!video.paused) { started(); return; }
+        bindGesture();
+        setMotionTip('点击播放动态背景');
+      });
+    };
+    if (!enabled) bindGesture();
+
+    video.muted = true;
+    video.defaultMuted = true;
+    try { video.playsInline = true; } catch (_) {}
+
     const sync = () => {
       if (!visible || document.hidden) { video.pause(); return; }
-      const p = video.play();
-      if (p && typeof (p as any).catch === 'function') (p as any).catch(() => { media.style.display = 'none'; });
+      start();
     };
-    const io = new IntersectionObserver(es => { visible = !!es[0].isIntersecting; sync(); }, { threshold: .05 });
-    io.observe(media);
+    const io = new IntersectionObserver(es => {
+      visible = !!es[0].isIntersecting;
+      sync();
+    }, { threshold: .05 });
+    io.observe(media.querySelector('.hero-video-wrap') || media);
     document.addEventListener('visibilitychange', sync);
-    sync();
-    return () => { io.disconnect(); document.removeEventListener('visibilitychange', sync); video.pause(); };
+    if (!document.hidden) sync();
+
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      gestureEvents.forEach(ev => window.removeEventListener(ev as any, onGesture as any));
+      video.pause();
+    };
   }, []);
 
   const theme: 'dark' | 'light' = pref === 'auto' ? (sysLight ? 'light' : 'dark') : pref;
@@ -492,6 +573,9 @@ export default function Auth({ onAuthSuccess }: AuthProps) {
         </div>
       </div>
       <div className="hero-sparks" aria-hidden="true"><i /><i /><i /><i /><i /></div>
+      {motionTip ? (
+        <button type="button" className="hero-motion-tip">{motionTip}</button>
+      ) : null}
 
       {/* 背景层：网格 + 三团光晕，纯 CSS */}
       <div className="bg" aria-hidden="true">
