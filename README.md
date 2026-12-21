@@ -115,7 +115,5 @@ npm run dev
 直接 Push 到 `main` 分支，Cloudflare Pages 自动构建部署。
 
 ---
-other
-
 
 © 2026 智语教育科技 · 传承文明 启迪智慧

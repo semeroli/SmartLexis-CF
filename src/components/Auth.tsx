@@ -70,7 +70,8 @@ const CSS = `
 }
 .sl-auth{
   position:relative; min-height:100vh; min-height:100dvh;
-  background:var(--bg) url('/jinan-bg.png') center center / cover no-repeat;
+  /* 82% 与首页首屏一致：山峰完整露在卡片左侧，不被挡住 */
+  background:var(--bg) url('/jinan-bg.png') 82% center / cover no-repeat;
   color:var(--ink); overflow-x:hidden;
   font-family:Inter,ui-sans-serif,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased;
@@ -266,9 +267,11 @@ const CSS = `
 
 /* ── 窄屏：品牌收成一行，表单占满 ─────────────────────── */
 @media (max-width:960px){
+  /* 竖屏同首页：焦点对准超然楼那段（14%），让城市主体露在卡片上方 */
+  .sl-auth{background-position:14% top}
   .sl-auth .shell{
     grid-template-columns:1fr;gap:26px;align-content:center;
-    padding:64px 18px 40px;
+    padding:250px 18px 40px;
   }
   .sl-auth .brand{max-width:none;text-align:left}
   .sl-auth .logo{margin-bottom:0}
