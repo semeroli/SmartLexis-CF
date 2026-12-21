@@ -569,8 +569,9 @@ html[data-theme="light"] .cta-box{
   padding:92px 0 58px;
   display:flex; align-items:center;
   overflow:hidden; isolation:isolate;
-  /* 82%：把背景往右推，让右侧山峰完整露在卡片左边（原来的 50% 会被卡片挡住） */
-  background:#05070E url('/jinan-bg.png') 82% center / cover no-repeat;
+  /* 115% 放大 + 92% 右推：山峰完整露在卡片左边且无黑边。
+     只调 position（82%）挪不动山峰——它和卡片都在图右侧，必须放大图才行。 */
+  background:#05070E url('/jinan-bg.png') 92% center / 115% auto no-repeat;
 }
 /* 左侧让城市图透出来，右侧再压一层暗，保证卡片上的字始终清楚 */
 .login-hero::before{
@@ -582,7 +583,7 @@ html[data-theme="light"] .cta-box{
   display:flex; justify-content:flex-end;
 }
 .login-card{
-  position:relative; width:100%; max-width:478px;
+  position:relative; width:100%; max-width:440px;
   padding:44px 38px 32px; border-radius:24px;
   background:rgba(13,18,33,.74);
   border:1px solid rgba(255,255,255,.13);
@@ -676,31 +677,33 @@ html[data-theme="light"] .login-card{
 html[data-theme="light"] .login-go{color:#fff}
 
 @media (max-width:960px){
-  /* 竖屏上横图只能显示约 26% 宽度，所以卡片必须压矮 + 下移，
-     背景焦点对准「超然楼 + 河 + 桥」这一段（14%），城市主体才露得出来 */
+  /* 竖屏上横图只能显示约 26% 宽度：卡片压到约 340px + 下移，
+     背景焦点对准「超然楼 + 河 + 桥」这一段（10%），城市主体完整露出来 */
   .login-hero{
-    padding:250px 0 46px;
-    background-position:14% top;
+    padding:270px 0 46px;
+    background-position:10% top;
     background-size:cover;
     align-items:flex-end;
   }
   .login-hero::before{background:linear-gradient(180deg,rgba(5,7,14,0) 0%,rgba(5,7,14,.22) 32%,rgba(5,7,14,.70) 100%)}
   .login-stage{justify-content:center;padding:0 18px}
-  .login-card{max-width:450px;padding:22px 18px 18px}
+  .login-card{max-width:450px;padding:16px 16px 14px}
   .login-more{display:none}
-  /* 卡片内间距收紧，高度从 464px 降到约 400px，多让出一屏城市 */
-  .login-brand{margin-bottom:14px}
-  .login-hero h1.login-title{font-size:26px;margin-bottom:6px}
-  .login-slogan{margin-bottom:12px}
-  .login-chips{margin-bottom:14px}
-  .login-field{margin-bottom:9px}
-  .login-field input,.login-field select{height:44px}
-  .login-go{height:46px;margin-top:4px}
-  .login-foot{margin-top:12px}
+  /* 卡片内间距收紧到约 340px 高，多让出一屏城市 */
+  .login-brand{margin-bottom:10px}
+  .login-brand .login-seal{width:34px;height:34px;font-size:17px}
+  .login-hero h1.login-title{font-size:24px;margin-bottom:4px}
+  .login-slogan{margin-bottom:9px;font-size:12px}
+  .login-chips{margin-bottom:10px}
+  .login-chips i{height:24px;font-size:12px}
+  .login-field{margin-bottom:7px}
+  .login-field input,.login-field select{height:40px}
+  .login-go{height:42px;margin-top:2px;font-size:15px}
+  .login-foot{margin-top:9px}
 }
 @media (max-width:420px){
   .login-stage{padding:0 13px}
-  .login-card{padding:22px 18px 18px;border-radius:20px}
+  .login-card{padding:16px 16px 14px;border-radius:20px}
 }
 </style>
 </head>
