@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="智语 SmartLexis —— 面向语文教学的 AI 学情诊断平台。从成绩分析到作文升格，一个工作台打通「测—诊—练—评」。">
 <meta name="theme-color" content="#05070E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="智语 SmartLexis · AI 语文教学诊断平台">
+<meta property="og:description" content="从一次考试到一份可执行的处方：测—诊—练—评，一个工作台打通。">
+<meta property="og:image" content="https://zhiyuxq.indevs.in/jinan-bg.jpg">
 <title>智语 SmartLexis · 让每一次诊断都指向下一步</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <script>
@@ -50,7 +54,7 @@
   --line-soft:rgba(255,255,255,.05);
   --ink:#E9EEF8;
   --ink-dim:#98A2B8;
-  --ink-mute:#6B7689;
+  --ink-mute:#8B95AA;
   --brand:#6366F1;
   --brand-lt:#8B8FF9;
   --cyan:#22D3EE;
@@ -63,13 +67,14 @@
 html{scroll-behavior:smooth}
 body{
   background:var(--bg); color:var(--ink);
-  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased; line-height:1.65;
   overflow-x:hidden;
 }
 ::selection{background:rgba(99,102,241,.35);color:#fff}
 a{color:inherit;text-decoration:none}
-.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* ── 背景层：网格 + 光晕 + 跟随光斑 ───────────── */
 .bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none}
@@ -158,7 +163,7 @@ a{color:inherit;text-decoration:none}
   background:linear-gradient(140deg,#6366F1,#A855F7 55%,#22D3EE);
   box-shadow:0 6px 22px rgba(99,102,241,.42);
 }
-.brand .mark svg{width:17px;height:17px;stroke:#fff}
+.brand .mark svg{width:18px;height:18px;color:#fff;fill:currentColor;stroke:none}
 .brand b{font-size:15.5px;font-weight:800;letter-spacing:-.01em}
 .brand span{font-size:12px;color:var(--ink-mute);margin-left:2px}
 .nav-links{display:flex;align-items:center;gap:30px}
@@ -315,10 +320,10 @@ a{color:inherit;text-decoration:none}
 }
 .card .ic svg{width:18px;height:18px;stroke:#C7CCFF}
 .card h3{font-size:15.5px;font-weight:750;letter-spacing:-.01em;margin-bottom:7px;position:relative}
-.card p{font-size:13.2px;color:var(--ink-dim);line-height:1.72;position:relative}
+.card p{font-size:14px;color:var(--ink-dim);line-height:1.72;position:relative}
 .card .tag{
-  position:absolute;top:22px;right:20px;font-size:9.5px;font-weight:800;letter-spacing:.1em;
-  color:#A5B4FC;opacity:.9;
+  position:absolute;top:22px;right:20px;font-size:11px;font-weight:800;letter-spacing:.1em;
+  color:#A5B4FC;opacity:.92;
 }
 
 /* ── 流程 ────────────────────────────────── */
@@ -337,8 +342,8 @@ a{color:inherit;text-decoration:none}
   font-size:17px;font-weight:850;color:#C7CCFF;letter-spacing:-.02em;
 }
 .step:hover .n{border-color:rgba(34,211,238,.55)}
-.step h4{font-size:14.5px;font-weight:750;margin-bottom:6px}
-.step p{font-size:12.6px;color:var(--ink-dim);line-height:1.65}
+.step h3{font-size:14.5px;font-weight:750;margin-bottom:6px}
+.step p{font-size:13.5px;color:var(--ink-dim);line-height:1.65}
 
 /* ── 数字条 ──────────────────────────────── */
 .stats{
@@ -375,7 +380,7 @@ footer .l{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--
 footer .r{display:flex;gap:22px;font-size:12.5px;color:var(--ink-mute)}
 footer .r a:hover{color:var(--ink)}
 footer .mark{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:linear-gradient(140deg,#6366F1,#22D3EE)}
-footer .mark svg{width:13px;height:13px;stroke:#fff}
+footer .mark svg{width:14px;height:14px;color:#fff;fill:currentColor;stroke:none}
 
 /* ── 滚动渐显 ────────────────────────────── */
 .reveal{opacity:0;transform:translateY(20px);transition:opacity .75s cubic-bezier(.22,.61,.36,1),transform .75s cubic-bezier(.22,.61,.36,1)}
@@ -445,7 +450,7 @@ html[data-theme="light"]{
   --line-soft:rgba(15,23,42,.07);
   --ink:#0F172A;
   --ink-dim:#475569;
-  --ink-mute:#8A94A6;
+  --ink-mute:#5B6779;
   --brand:#4F46E5;
   --brand-lt:#4F46E5;
   --cyan:#0891B2;
@@ -469,6 +474,20 @@ html[data-theme="light"] .nav.scrolled{
 }
 html[data-theme="light"] .theme-btn{background:#fff}
 html[data-theme="light"] .theme-btn:hover{background:#fff;border-color:rgba(15,23,42,.22)}
+
+/* 首屏（夜景）是常暗区：页面还没滚动时，顶部导航压在夜景图上，
+   浅色主题下也不能跟着变深 —— 否则品牌字变深色、主按钮变深底，全糊在夜色里（实测过）。
+   滚动之后 .nav.scrolled 有白底，才切回浅色主题的深字。 */
+html[data-theme="light"] .nav:not(.scrolled) .brand b{color:#E9EEF8}
+html[data-theme="light"] .nav:not(.scrolled) .brand span{color:#98A2B8}
+html[data-theme="light"] .nav:not(.scrolled) .nav-links a{color:#C3CCDC}
+html[data-theme="light"] .nav:not(.scrolled) .btn-ghost{
+  background:rgba(255,255,255,.06);color:#E9EEF8;border-color:rgba(255,255,255,.18);
+}
+html[data-theme="light"] .nav:not(.scrolled) .btn-primary{
+  background:#fff;color:#080B14;
+  box-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 26px -8px rgba(255,255,255,.28);
+}
 
 html[data-theme="light"] .eyebrow{
   color:#4338CA;background:rgba(79,70,229,.07);border-color:rgba(79,70,229,.20);
@@ -527,7 +546,7 @@ html[data-theme="light"] .card .ic{
   border-color:rgba(79,70,229,.18);
 }
 html[data-theme="light"] .card .ic svg{stroke:#4F46E5}
-html[data-theme="light"] .card .tag{color:#6366F1}
+html[data-theme="light"] .card .tag{color:#4F46E5}
 
 html[data-theme="light"] .flow::before{
   background:linear-gradient(to right,transparent,rgba(79,70,229,.32) 12%,rgba(8,145,178,.32) 88%,transparent);
@@ -554,8 +573,9 @@ html[data-theme="light"] .cta-box{
   /* 手机上放不下「主题钮 + 登录 + 进入工作台」三个，
      登录与「进入工作台」跳的是同一个地址，去掉登录不影响使用。 */
   .nav-act .login-btn{display:none}
-  .theme-btn{width:34px;height:34px;border-radius:9px}
-  .theme-btn svg{width:16px;height:16px}
+  .theme-btn{width:44px;height:44px;border-radius:11px}
+  .theme-btn svg{width:18px;height:18px}
+  .nav-act .btn-sm{height:44px;padding:0 16px}
 }
 
 /* ══════════════════════════════════════════════════
@@ -571,8 +591,10 @@ html[data-theme="light"] .cta-box{
   display:flex; align-items:center;
   overflow:hidden; isolation:isolate;
   /* 115% 放大 + 92% 右推：山峰完整露在卡片左边且无黑边。
-     只调 position（82%）挪不动山峰——它和卡片都在图右侧，必须放大图才行。 */
-  background:#05070E url('/jinan-bg.png') 92% center / 115% auto no-repeat;
+     只调 position（82%）挪不动山峰——它和卡片都在图右侧，必须放大图才行。
+     静态图用 WebP（约 2.47MB PNG → 300KB 左右），JPEG 作老浏览器兜底。 */
+  background:#05070E url('/jinan-bg.jpg') 92% center / 115% auto no-repeat;
+  background-image:image-set(url('/jinan-bg.webp') type('image/webp'), url('/jinan-bg.jpg') type('image/jpeg'));
 }
 /* 左侧让城市图透出来，右侧再压一层暗，保证卡片上的字始终清楚 */
 .login-hero::before{
@@ -656,23 +678,24 @@ html[data-theme="light"] .cta-box{
 }
 .login-brand b{font-size:22px;font-weight:800;letter-spacing:.04em;color:#E9EEF8;line-height:1}
 .login-brand .sm{font-size:14px;letter-spacing:.08em;color:#98A2B8;line-height:1}
-.login-hero h1.login-title{
+.login-title{
   margin:0 0 9px;text-align:center;
   font-size:32px;line-height:1.25;font-weight:800;letter-spacing:.04em;
   color:#E9EEF8;-webkit-text-fill-color:#E9EEF8;background:none;
 }
-.login-slogan{margin:0 0 20px;text-align:center;font-size:13.5px;color:#98A2B8;letter-spacing:.02em}
-.login-chips{display:flex;justify-content:center;gap:10px;margin-bottom:24px}
+.login-slogan{margin:0 0 18px;text-align:center;font-size:13.5px;color:#98A2B8;letter-spacing:.02em}
+.login-chips{display:flex;justify-content:center;gap:10px;margin-bottom:8px}
 .login-chips i{
   min-width:50px;height:28px;padding:0 9px;border-radius:9999px;font-style:normal;
   display:flex;align-items:center;justify-content:center;
   background:rgba(99,102,241,.14);border:1px solid rgba(99,102,241,.5);
   color:#8B8FF9;font-size:13px;font-weight:700;
 }
+.login-chips-note{margin:0 0 18px;text-align:center;font-size:11.5px;color:#8B95AA;letter-spacing:.06em}
 .login-field{position:relative;margin-bottom:13px}
 .login-field svg{
   position:absolute;left:18px;top:50%;transform:translateY(-50%);
-  width:17px;height:17px;color:#7C889E;pointer-events:none;
+  width:17px;height:17px;color:#8B95AA;pointer-events:none;
 }
 .login-field input,.login-field select{
   width:100%;height:50px;padding:0 16px 0 48px;
@@ -681,11 +704,30 @@ html[data-theme="light"] .cta-box{
   font-family:inherit;font-size:14px;outline:none;
   transition:border-color .2s ease,box-shadow .2s ease;
 }
+.login-field.has-eye input{padding-right:52px}
 .login-field select{padding-left:48px;cursor:pointer;appearance:none}
-.login-field input::placeholder{color:#6B7689}
+.login-field input::placeholder{color:#8B95AA}
 .login-field input:focus,.login-field select:focus{
   border-color:#818CF8;box-shadow:0 0 0 4px rgba(99,102,241,.18);
 }
+/* 显示 / 隐藏密码：手机输长密码时少出错 */
+.login-eye{
+  position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  width:44px;height:44px;border:0;border-radius:10px;background:none;cursor:pointer;
+  display:grid;place-items:center;color:#8B95AA;transition:color .2s;
+}
+.login-eye:hover{color:#E9EEF8}
+.login-field .login-eye svg{position:static;transform:none;width:18px;height:18px;color:inherit}
+.login-eye .eye-off{display:none}
+.login-eye.on .eye-on{display:none}
+.login-eye.on .eye-off{display:block}
+.login-row{display:flex;justify-content:flex-end;margin:-4px 0 4px}
+.login-row[hidden]{display:none}
+.login-forgot{
+  font-size:12.5px;color:#98A2B8;text-decoration:underline;text-underline-offset:3px;
+  padding:12px 6px 12px 12px;margin:-4px 0;transition:color .2s;
+}
+.login-forgot:hover{color:#fff}
 .login-extra{padding:14px 0 2px;margin-top:2px;border-top:1px solid rgba(255,255,255,.09)}
 .login-extra[hidden]{display:none}
 .login-err{
@@ -705,7 +747,7 @@ html[data-theme="light"] .cta-box{
 .login-go:disabled{opacity:.62;cursor:default}
 .login-foot{margin-top:18px;text-align:center;font-size:12.5px;color:#98A2B8}
 .login-switch{
-  border:0;background:none;padding:0 0 0 4px;cursor:pointer;
+  border:0;background:none;padding:12px 8px;margin:-12px -8px;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;
   font-family:inherit;font-size:12.5px;font-weight:700;color:#22D3EE;
   text-decoration:underline;text-underline-offset:3px;
 }
@@ -738,6 +780,8 @@ html[data-theme="light"] .login-go{color:#fff}
   /* 手机 cover 与 object-fit:cover 百分比语义一致，直接照搬 10% top */
   .hero-video{left:0;top:0;width:100%;height:100%;min-height:0;transform:none;object-position:10% top}
   .hero-video-wrap{transform-origin:50% 20%}
+  /* 手机只显示 poster 静态图；万一 poster 没出来，容器本身也用同一张图兜底 */
+  .hero-media{background:#05070E url('/jinan-bg.jpg') 10% top / cover no-repeat}
   .hero-sparks i:nth-child(n+4){display:none}
   .hero-motion-tip{left:50%;right:auto;bottom:auto;top:74px;transform:translateX(-50%)}
   .hero-motion-tip:hover{transform:translateX(-50%)}
@@ -747,13 +791,14 @@ html[data-theme="light"] .login-go{color:#fff}
   /* 卡片内间距收紧到约 340px 高，多让出一屏城市 */
   .login-brand{margin-bottom:10px}
   .login-brand .login-seal{width:34px;height:34px;font-size:17px}
-  .login-hero h1.login-title{font-size:24px;margin-bottom:4px}
-  .login-slogan{margin-bottom:9px;font-size:12px}
-  .login-chips{margin-bottom:10px}
+  .login-title{font-size:24px;margin-bottom:4px}
+  .login-slogan{margin-bottom:8px;font-size:12px}
+  .login-chips{margin-bottom:6px}
   .login-chips i{height:24px;font-size:12px}
+  .login-chips-note{margin:0 0 8px;font-size:11px}
   .login-field{margin-bottom:7px}
-  .login-field input,.login-field select{height:40px}
-  .login-go{height:42px;margin-top:2px;font-size:15px}
+  .login-field input,.login-field select{height:44px}
+  .login-go{height:48px;margin-top:4px;font-size:15px}
   .login-foot{margin-top:9px}
 }
 @media (max-width:420px){
@@ -775,14 +820,17 @@ html[data-theme="light"] .login-go{color:#fff}
 
 <div class="page">
 
+  <!-- 页面唯一的 h1：给搜索、读屏和第一次来的老师一个明确的产品定位。
+       登录卡里的「欢迎登录」只是卡片标题，降为 h2（不再当页面主标题）。 -->
+  <h1 class="sr-only">智语 SmartLexis · AI 语文教学诊断平台，让每一次诊断都指向下一步</h1>
+
   <!-- ══ 导航 ══ -->
   <nav class="nav" id="nav">
     <div class="wrap">
-      <a class="brand" href="/">
-        <span class="mark">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3l2.2 5.6L20 10l-5.8 1.4L12 17l-2.2-5.6L4 10l5.8-1.4z"/>
-            <path d="M18.5 16.5l.9 2.2 2.1.8-2.1.8-.9 2.2-.9-2.2-2.1-.8 2.1-.8z"/>
+      <a class="brand" href="/" aria-label="智语 SmartLexis 首页">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1.6l2.35 6.55a3 3 0 0 0 1.8 1.8L22.7 12l-6.55 2.35a3 3 0 0 0-1.8 1.8L12 22.7l-2.35-6.55a3 3 0 0 0-1.8-1.8L1.3 12l6.55-2.05a3 3 0 0 0 1.8-1.8z"/>
           </svg>
         </span>
         <b>智语</b><span>SmartLexis</span>
@@ -807,11 +855,13 @@ html[data-theme="light"] .login-go{color:#fff}
 
   <!-- ══ 首屏：济南城市背景 + 玻璃登录卡 ══ -->
   <header class="hero login-hero" id="login">
-    <!-- 动态城市背景：视频 + 光点；静态 PNG 作为 poster / 加载失败兜底 -->
+    <!-- 动态城市背景：视频 + 光点；静态 WebP/JPEG 作为 poster / 加载失败兜底。
+         手机端默认不加载视频（JS 会把 source 摘掉，只显示压缩后的静态图），桌面才播。 -->
     <div class="hero-media" aria-hidden="true">
       <div class="hero-video-wrap">
-        <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="/jinan-bg.png" disablePictureInPicture>
-          <source src="/jinan-bg.mp4" type="video/mp4">
+        <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="/jinan-bg.jpg" disablePictureInPicture>
+          <!-- media 条件：手机（≤960px）不下载 2.2MB 视频，只留 poster 静态图，省流量也更快出画面 -->
+          <source src="/jinan-bg.mp4" type="video/mp4" media="(min-width: 961px)">
         </video>
       </div>
     </div>
@@ -820,34 +870,47 @@ html[data-theme="light"] .login-go{color:#fff}
     <div class="login-stage">
       <div class="login-card">
         <div class="login-brand">
-          <span class="login-seal">智</span>
+          <span class="login-seal" aria-hidden="true">智</span>
           <b>智语</b><span class="sm">SmartLexis</span>
         </div>
-        <h1 class="login-title">欢迎登录</h1>
+        <h2 class="login-title">欢迎登录</h2>
         <p class="login-slogan">让每一次诊断都指向下一步</p>
-        <div class="login-chips"><i>测</i><i>诊</i><i>练</i><i>评</i></div>
+        <div class="login-chips" aria-hidden="true"><i title="测：成绩入库">测</i><i title="诊：学情分析">诊</i><i title="练：按方出题">练</i><i title="评：作文升格">评</i></div>
+        <p class="login-chips-note">测成绩 · 诊学情 · 练薄弱 · 评作文</p>
 
         <form id="loginForm" novalidate>
           <div class="login-field">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></svg>
-            <input id="loginEmail" type="text" autocomplete="username" placeholder="请输入邮箱 / 用户名" required>
+            <label class="sr-only" for="loginEmail">邮箱</label>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></svg>
+            <input id="loginEmail" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="请输入邮箱" required>
           </div>
-          <div class="login-field">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"/></svg>
+          <div class="login-field has-eye">
+            <label class="sr-only" for="loginPwd">密码</label>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8.5 10V7a3.5 3.5 0 0 1 7 0v3"/></svg>
             <input id="loginPwd" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+            <button type="button" class="login-eye" id="loginEye" aria-label="显示密码" title="显示密码" aria-pressed="false">
+              <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.2A10.6 10.6 0 0 1 12 6c6.4 0 10 6 10 6a17 17 0 0 1-3.3 3.9M6.5 7.6A17 17 0 0 0 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+            </button>
+          </div>
+          <div class="login-row" id="loginRow">
+            <a class="login-forgot" href="/app?mode=reset">忘记密码？</a>
           </div>
 
           <div class="login-extra" id="regFields" hidden>
             <div class="login-field">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></svg>
+              <label class="sr-only" for="regName">姓名</label>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></svg>
               <input id="regName" type="text" placeholder="请输入真实姓名">
             </div>
             <div class="login-field">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>
+              <label class="sr-only" for="regSid">学号</label>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>
               <input id="regSid" type="text" placeholder="学号（如 2026001），教师可不填">
             </div>
             <div class="login-field">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></svg>
+              <label class="sr-only" for="regRole">身份</label>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5"/></svg>
               <select id="regRole"><option value="student">学生</option><option value="teacher">教师</option></select>
             </div>
           </div>
@@ -879,7 +942,7 @@ html[data-theme="light"] .login-go{color:#fff}
           <span class="tag mono">01</span>
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="6" y="12" width="3" height="6"/><rect x="11" y="8" width="3" height="10"/><rect x="16" y="5" width="3" height="13"/></svg></div>
           <h3>班级学情看板</h3>
-          <p>分数段分布、题型得分率、知识点热力图一屏看完，班级的整体薄弱面在哪儿一眼可见。</p>
+          <p>分数段分布、各模块得分率、学生明细一屏看完，班级的整体薄弱面在哪儿一眼可见。</p>
         </article>
 
         <article class="card reveal d2">
@@ -931,22 +994,22 @@ html[data-theme="light"] .login-go{color:#fff}
       <div class="flow">
         <div class="step reveal d1">
           <div class="n mono">01</div>
-          <h4>测 · 成绩入库</h4>
+          <h3>测 · 成绩入库</h3>
           <p>导入表格或手动录入，六项分数按 150 分制自动归位。</p>
         </div>
         <div class="step reveal d2">
           <div class="n mono">02</div>
-          <h4>诊 · 学情分析</h4>
+          <h3>诊 · 学情分析</h3>
           <p>班级横向对比 + 个人纵向追踪，定位真实失分点。</p>
         </div>
         <div class="step reveal d3">
           <div class="n mono">03</div>
-          <h4>练 · 按方出题</h4>
+          <h3>练 · 按方出题</h3>
           <p>照着处方练，不做无用题，练完立刻看到对错与解析。</p>
         </div>
         <div class="step reveal d4">
           <div class="n mono">04</div>
-          <h4>评 · 作文升格</h4>
+          <h3>评 · 作文升格</h3>
           <p>批改、升格、朗读一条线，讲评课素材现成可用。</p>
         </div>
       </div>
@@ -956,6 +1019,11 @@ html[data-theme="light"] .login-go{color:#fff}
   <!-- ══ 数字条 ══ -->
   <section id="why">
     <div class="wrap">
+      <div class="sec-head reveal" style="margin-bottom:36px">
+        <span class="eyebrow"><i class="dot"></i>为什么是智语</span>
+        <h2>四个数字，说清这套系统</h2>
+        <p>分制口径、能力覆盖、教学闭环，全部对齐在同一个工作台里。</p>
+      </div>
       <div class="stats reveal">
         <div class="st"><div class="v mono" data-count="150">150</div><div class="k">分制完整口径</div></div>
         <div class="st"><div class="v mono" data-count="6">6</div><div class="k">项核心能力</div></div>
@@ -982,9 +1050,9 @@ html[data-theme="light"] .login-go{color:#fff}
   <footer>
     <div class="wrap">
       <div class="l">
-        <span class="mark">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3l2.2 5.6L20 10l-5.8 1.4L12 17l-2.2-5.6L4 10l5.8-1.4z"/>
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1.6l2.35 6.55a3 3 0 0 0 1.8 1.8L22.7 12l-6.55 2.35a3 3 0 0 0-1.8 1.8L12 22.7l-2.35-6.55a3 3 0 0 0-1.8-1.8L1.3 12l6.55-2.05a3 3 0 0 0 1.8-1.8z"/>
           </svg>
         </span>
         <span>© 2026 智语 SmartLexis · AI 语文教育诊断平台</span>
@@ -1106,6 +1174,19 @@ html[data-theme="light"] .login-go{color:#fff}
     var nameEl  = document.getElementById('regName');
     var sidEl   = document.getElementById('regSid');
     var roleEl  = document.getElementById('regRole');
+    var eyeBtn  = document.getElementById('loginEye');
+    var rowEl   = document.getElementById('loginRow');
+
+    // 显示 / 隐藏密码
+    if (eyeBtn) eyeBtn.addEventListener('click', function(){
+      var show = pwdEl.type === 'password';
+      pwdEl.type = show ? 'text' : 'password';
+      eyeBtn.classList.toggle('on', show);
+      eyeBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      var lab = show ? '隐藏密码' : '显示密码';
+      eyeBtn.setAttribute('aria-label', lab);
+      eyeBtn.title = lab;
+    });
 
     function showErr(msg){ errEl.textContent = msg; errEl.hidden = false; }
     function resetBtn(){
@@ -1115,6 +1196,7 @@ html[data-theme="light"] .login-go{color:#fff}
     function setMode(m){
       mode = m;
       extra.hidden = (m !== 'register');
+      if (rowEl) rowEl.hidden = (m !== 'login');   // 注册时不显示「忘记密码」
       goBtn.textContent = (m === 'login' ? '登  录' : '注  册');
       swTxt.textContent = (m === 'login' ? '还没有账号？' : '已经有账号？');
       swBtn.textContent = (m === 'login' ? '立即注册' : '返回登录');
@@ -1191,7 +1273,8 @@ html[data-theme="light"] .login-go{color:#fff}
     var mqReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
     var mqNarrow = window.matchMedia && window.matchMedia('(max-width: 960px)');
     var reduce = !!(mqReduce && mqReduce.matches);
-    var saveData = !!(mqNarrow && mqNarrow.matches && navigator.connection && navigator.connection.saveData);
+    var narrow = !!(mqNarrow && mqNarrow.matches);
+    var saveData = !!(narrow && navigator.connection && navigator.connection.saveData);
     var force = false;
     try { force = localStorage.getItem('sl-motion') === 'on'; } catch (e) {}
     var enabled = !(reduce && !force);
@@ -1201,8 +1284,10 @@ html[data-theme="light"] .login-go{color:#fff}
       tip.textContent = text;
       tip.hidden = false;
     }
-    if (saveData) { media.style.display = 'none'; return; }
-    if (!enabled) {
+    // 手机端（≤960px）：<source media> 已经让视频不下载，这里只保留 poster 静态图和缓推镜头，
+    // 不尝试播放、不弹「点击播放」提示，也不会因为省流量把画面整个藏掉。
+    if (!narrow && saveData) { media.style.display = 'none'; return; }
+    if (!narrow && !enabled) {
       media.style.display = 'none';
       showTip('开启动效');
       bindGesture();
@@ -1228,7 +1313,7 @@ html[data-theme="light"] .login-go{color:#fff}
       if (tip) tip.hidden = true;
     }
     function start(){
-      if (!enabled) return;
+      if (!enabled || narrow) return;
       var p;
       try { p = video.play(); } catch (e) { bindGesture(); showTip('点击播放动态背景'); return; }
       if (!p || typeof p.then !== 'function') { started(); return; }

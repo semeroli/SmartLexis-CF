@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   LogIn, UserPlus, Loader2, AlertCircle, CheckCircle2,
   HelpCircle, ArrowLeft, Send, Sun, Moon, Monitor, ChevronDown,
+  Eye, EyeOff,
 } from 'lucide-react';
 import { saveSession } from '../lib/api';
 
@@ -34,12 +35,12 @@ const readPref = (): Pref => {
 const CSS = `
 .sl-auth{
   --bg:#05070E; --bg2:#070A13;
-  --ink:#E9EEF8; --ink-mid:#A8B3C7; --ink-mute:#7C8798;
+  --ink:#E9EEF8; --ink-mid:#A8B3C7; --ink-mute:#8B95AA;
   --accent:#818CF8; --accent-2:#22D3EE;
   --card:rgba(13,17,28,.74); --card-brd:rgba(255,255,255,.10);
   --card-sh:0 40px 90px -40px rgba(0,0,0,.9);
-  --inp:rgba(255,255,255,.045); --inp-brd:rgba(255,255,255,.13); --inp-ink:#EAF0FA; --inp-ph:#5B6578;
-  --label:#94A0B4; --tab-off:#7C8798; --pill:rgba(255,255,255,.06);
+  --inp:rgba(255,255,255,.045); --inp-brd:rgba(255,255,255,.13); --inp-ink:#EAF0FA; --inp-ph:#8B95AA;
+  --label:#94A0B4; --tab-off:#94A0B4; --pill:rgba(255,255,255,.06);
   --divider:rgba(255,255,255,.08);
   --ok-bg:rgba(16,185,129,.10); --ok-brd:rgba(16,185,129,.28); --ok-ink:#6EE7B7;
   --err-bg:rgba(244,63,94,.10); --err-brd:rgba(244,63,94,.30); --err-ink:#FDA4AF;
@@ -52,12 +53,12 @@ const CSS = `
 }
 .sl-auth[data-theme="light"]{
   --bg:#F7F8FC; --bg2:#EFF2F9;
-  --ink:#0F172A; --ink-mid:#475569; --ink-mute:#8A97AB;
+  --ink:#0F172A; --ink-mid:#475569; --ink-mute:#64748B;
   --accent:#4F46E5; --accent-2:#0E7490;
   --card:#FFFFFF; --card-brd:rgba(15,23,42,.09);
   --card-sh:0 1px 2px rgba(16,24,40,.05), 0 26px 64px -30px rgba(16,24,40,.26);
-  --inp:#F8FAFC; --inp-brd:rgba(15,23,42,.13); --inp-ink:#0F172A; --inp-ph:#9AA7B8;
-  --label:#64748B; --tab-off:#7A8798; --pill:rgba(15,23,42,.055);
+  --inp:#F8FAFC; --inp-brd:rgba(15,23,42,.13); --inp-ink:#0F172A; --inp-ph:#6B7A90;
+  --label:#64748B; --tab-off:#64748B; --pill:rgba(15,23,42,.055);
   --divider:rgba(15,23,42,.09);
   --ok-bg:rgba(16,185,129,.08); --ok-brd:rgba(16,185,129,.24); --ok-ink:#047857;
   --err-bg:rgba(244,63,94,.07); --err-brd:rgba(244,63,94,.22); --err-ink:#BE123C;
@@ -73,9 +74,10 @@ const CSS = `
   isolation:isolate; /* 视频用 z-index:-1，必须关在里面，不能被根背景吃掉 */
   /* 115% 放大 + 92% 右推，与首页首屏一致：山峰完整露在卡片左侧、无黑边。
      同时是视频加载失败时的兜底画面。 */
-  background:var(--bg) url('/jinan-bg.png') 92% center / 115% auto no-repeat;
+  background:#05070E url('/jinan-bg.jpg') 92% center / 115% auto no-repeat;
+  background-image:image-set(url('/jinan-bg.webp') type('image/webp'), url('/jinan-bg.jpg') type('image/jpeg'));
   color:var(--ink); overflow-x:hidden;
-  font-family:Inter,ui-sans-serif,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased;
 }
 /* 与首页同款：右侧压暗，保证表单卡上的字始终清楚 */
@@ -143,15 +145,17 @@ const CSS = `
 .sl-auth .bg .g3{animation:slGlowDrift 27s ease-in-out infinite alternate}
 
 /* ── 主题切换按钮 ─────────────────────────────────────── */
+/* 右上角常压在深色城市图上：两种主题都固定用深色玻璃态，避免浅色主题下
+   图标 / 边框被刷成浅底浅线而在夜景上看不见。 */
 .sl-auth .theme-btn{
   position:fixed;top:18px;right:18px;z-index:30;
-  width:40px;height:40px;display:flex;align-items:center;justify-content:center;
-  border-radius:12px;border:1px solid var(--alt-brd);background:var(--alt);
-  color:var(--ink-mid);cursor:pointer;transition:all .22s ease;
+  width:44px;height:44px;display:flex;align-items:center;justify-content:center;
+  border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(5,7,14,.42);
+  color:#E9EEF8;cursor:pointer;transition:all .22s ease;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   box-shadow:0 6px 18px -10px rgba(0,0,0,.6);
 }
-.sl-auth .theme-btn:hover{color:var(--accent);border-color:var(--accent);transform:translateY(-1px)}
+.sl-auth .theme-btn:hover{color:#fff;border-color:rgba(255,255,255,.45);transform:translateY(-1px)}
 
 /* ── 版式：左品牌 / 右表单 ─────────────────────────────── */
 .sl-auth .shell{
@@ -196,7 +200,7 @@ const CSS = `
   background:linear-gradient(135deg,var(--accent),var(--accent-2));
   box-shadow:0 0 10px rgba(99,102,241,.9);
 }
-.sl-auth .copy{font-size:11px;color:var(--ink-mute);letter-spacing:.04em;margin:0}
+.sl-auth .copy{font-size:12px;color:var(--ink-mute);letter-spacing:.04em;margin:0}
 
 /* ── 表单卡 ───────────────────────────────────────────── */
 .sl-auth .main{display:flex;justify-content:center}
@@ -213,6 +217,8 @@ const CSS = `
 /* 城市夜景是固定深色的局部区域：左栏文字在浅色主题下也必须保持浅色，
    否则 var(--ink) 被刷成深色 → 深字压深底看不清（与首页首屏同样的问题） */
 .sl-auth[data-theme="light"] .brand h1{color:#F2F5FC}
+.sl-auth[data-theme="light"] .word{color:#F2F5FC}
+.sl-auth[data-theme="light"] .word small{color:#AEBBD0}
 .sl-auth[data-theme="light"] .brand .tag,
 .sl-auth[data-theme="light"] .brand .points li,
 .sl-auth[data-theme="light"] .brand .copy{color:#AEBBD0}
@@ -231,7 +237,7 @@ const CSS = `
 }
 .sl-auth .tabs.on2 .knob{transform:translateX(100%)}
 .sl-auth .tabs button{
-  position:relative;z-index:1;padding:9px 0;border:0;background:none;cursor:pointer;
+  position:relative;z-index:1;min-height:40px;padding:9px 0;border:0;background:none;cursor:pointer;
   font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--tab-off);
   border-radius:10px;transition:color .2s ease;font-family:inherit;
 }
@@ -241,7 +247,7 @@ const CSS = `
 /* 字段 */
 .sl-auth .f{margin-bottom:14px}
 .sl-auth .f label{
-  display:block;font-size:11px;font-weight:800;letter-spacing:.16em;
+  display:block;font-size:12px;font-weight:800;letter-spacing:.14em;
   color:var(--label);margin-bottom:8px;text-transform:uppercase;
 }
 .sl-auth .f .inp-wrap{position:relative}
@@ -262,14 +268,25 @@ const CSS = `
   position:absolute;right:14px;top:50%;transform:translateY(-50%);
   width:16px;height:16px;color:var(--ink-mute);pointer-events:none;
 }
-.sl-auth .hint{font-size:11px;color:var(--ink-mute);margin:8px 0 0;line-height:1.6}
+.sl-auth .hint{font-size:12px;color:var(--ink-mute);margin:8px 0 0;line-height:1.6}
 .sl-auth .right{text-align:right;margin-top:-6px;margin-bottom:14px}
 .sl-auth .link{
-  border:0;background:none;padding:0;cursor:pointer;font-family:inherit;
-  font-size:11.5px;font-weight:700;color:var(--ink-mute);
+  border:0;background:none;padding:11px 6px;margin:-11px -6px;cursor:pointer;font-family:inherit;
+  font-size:12.5px;font-weight:700;color:var(--ink-mute);
   text-decoration:underline;text-underline-offset:4px;transition:color .2s ease;
 }
 .sl-auth .link:hover{color:var(--accent)}
+
+/* 密码框：右侧「显示 / 隐藏」小眼睛 */
+.sl-auth .inp-wrap.has-eye input{padding-right:48px}
+.sl-auth .eye-btn{
+  position:absolute;right:5px;top:50%;transform:translateY(-50%);
+  width:40px;height:40px;padding:0;border:0;border-radius:10px;background:none;
+  display:grid;place-items:center;color:var(--ink-mute);cursor:pointer;
+  transition:color .2s ease;
+}
+.sl-auth .eye-btn:hover{color:var(--ink)}
+.sl-auth .eye-btn svg{width:18px;height:18px}
 
 /* 提示框 */
 .sl-auth .note{display:flex;align-items:flex-start;gap:9px;padding:13px 14px;border-radius:13px;
@@ -294,14 +311,14 @@ const CSS = `
 .sl-auth .go svg{width:17px;height:17px;transition:transform .2s ease}
 .sl-auth .go:hover:not(:disabled) svg{transform:translateX(2px)}
 .sl-auth .back{
-  width:100%;margin-top:14px;border:0;background:none;cursor:pointer;font-family:inherit;
+  width:100%;min-height:44px;margin-top:10px;border:0;background:none;cursor:pointer;font-family:inherit;
   display:flex;align-items:center;justify-content:center;gap:6px;
-  font-size:11.5px;font-weight:700;color:var(--ink-mute);transition:color .2s ease;
+  font-size:12.5px;font-weight:700;color:var(--ink-mute);transition:color .2s ease;
 }
 .sl-auth .back:hover{color:var(--accent)}
 .sl-auth .back svg{width:13px;height:13px}
 .sl-auth .foot{margin-top:16px;padding-top:13px;border-top:1px solid var(--divider);
-  font-size:10.5px;color:var(--ink-mute);text-align:center;letter-spacing:.03em}
+  font-size:11.5px;color:var(--ink-mute);text-align:center;letter-spacing:.03em}
 
 /* 进场：终态一定是 opacity:1，避免截图/弱设备停在透明帧 */
 @keyframes slAuthIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -316,6 +333,8 @@ const CSS = `
   .sl-auth{background-position:10% top}
   .sl-auth .hero-video{left:0;top:0;width:100%;height:100%;min-height:0;transform:none;object-position:10% top}
   .sl-auth .hero-video-wrap{transform-origin:50% 20%}
+  /* 手机不下载视频：hero-media 自己铺同一张 poster 图兜底 */
+  .sl-auth .hero-media{background:#05070E url('/jinan-bg.jpg') 10% top / cover no-repeat}
   .sl-auth .hero-sparks i:nth-child(n+4){display:none}
   .sl-auth .hero-motion-tip{left:50%;right:auto;bottom:auto;top:74px;transform:translateX(-50%)}
   .sl-auth .hero-motion-tip:hover{transform:translateX(-50%)}
@@ -329,6 +348,7 @@ const CSS = `
   .sl-auth .tag{margin:10px 0 0;font-size:11.5px;letter-spacing:.04em}
   .sl-auth .copy{display:none}
   .sl-auth .card{padding:26px 20px 24px;border-radius:22px}
+  .sl-auth .tabs button{min-height:44px}
 }
 @media (max-width:400px){
   .sl-auth .shell{padding:58px 14px 32px}
@@ -345,10 +365,18 @@ const CSS = `
 `;
 
 export default function Auth({ onAuthSuccess }: AuthProps) {
-  const [mode, setMode] = useState<Mode>('login');
+  // 落地页「忘记密码？」直接跳 /app?mode=reset，这里一进来就停在该模式
+  const [mode, setMode] = useState<Mode>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('mode') === 'reset' ? 'reset' : 'login';
+    } catch (_) {
+      return 'login';
+    }
+  });
   const isLogin = mode === 'login';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPwd, setShowPwd] = useState(false);
   const [name, setName] = useState('');
   const [studentId, setStudentId] = useState('');
   const [role, setRole] = useState<'teacher' | 'student'>('student');
@@ -387,13 +415,17 @@ export default function Auth({ onAuthSuccess }: AuthProps) {
     const mqReduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const mqNarrow = window.matchMedia?.('(max-width: 960px)');
     const reduce = !!(mqReduce && mqReduce.matches);
-    const saveData = !!(mqNarrow && mqNarrow.matches && (navigator as any).connection && (navigator as any).connection.saveData);
+    const narrow = !!(mqNarrow && mqNarrow.matches);
+    const saveData = !!(narrow && (navigator as any).connection && (navigator as any).connection.saveData);
     let force = false;
     try { force = localStorage.getItem('sl-motion') === 'on'; } catch (_) {}
     let enabled = !(reduce && !force);
     let gestureBound = false;
     let visible = true;
 
+    // 手机端（≤960px）不加载视频：<source media> 已排除，这里直接不启动播放，
+    // poster 静态图 + 缓推镜头照常显示，也不弹「点击播放动态背景」。
+    if (narrow) return;
     if (saveData) { media.style.display = 'none'; return; }
     if (!enabled) {
       media.style.display = 'none';
@@ -564,11 +596,12 @@ export default function Auth({ onAuthSuccess }: AuthProps) {
     <div className="sl-auth" data-theme={theme}>
       <style>{CSS}</style>
 
-      {/* 动态城市背景：视频 + 光点；静态 PNG 作为 poster / 加载失败兜底 */}
+      {/* 动态城市背景：视频 + 光点；静态 JPEG / WebP 作为 poster / 加载失败兜底。
+          手机端 <source media> 不命中 → 不下载视频，只显示 poster。 */}
       <div className="hero-media" aria-hidden="true">
         <div className="hero-video-wrap">
-          <video className="hero-video" autoPlay muted loop playsInline preload="metadata" poster="/jinan-bg.png" disablePictureInPicture>
-            <source src="/jinan-bg.mp4" type="video/mp4" />
+          <video className="hero-video" autoPlay muted loop playsInline preload="metadata" poster="/jinan-bg.jpg" disablePictureInPicture>
+            <source src="/jinan-bg.mp4" type="video/mp4" media="(min-width: 961px)" />
           </video>
         </div>
       </div>
@@ -659,19 +692,21 @@ export default function Auth({ onAuthSuccess }: AuthProps) {
               {mode === 'register' && (
                 <>
                   <div className="f">
-                    <label>姓名 / Name</label>
+                    <label htmlFor="auth-reg-name">姓名 / Name</label>
                     <input
+                      id="auth-reg-name"
                       type="text"
                       required
+                      autoComplete="name"
                       placeholder="请输入真实姓名"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                     />
                   </div>
                   <div className="f">
-                    <label>身份 / Identity</label>
+                    <label htmlFor="auth-reg-role">身份 / Identity</label>
                     <div className="inp-wrap">
-                      <select value={role} onChange={(e) => setRole(e.target.value as any)}>
+                      <select id="auth-reg-role" value={role} onChange={(e) => setRole(e.target.value as any)}>
                         <option value="student">学生 (Student)</option>
                         <option value="teacher">教师 (Teacher)</option>
                       </select>
@@ -680,8 +715,9 @@ export default function Auth({ onAuthSuccess }: AuthProps) {
                   </div>
                   {role === 'student' && (
                     <div className="f">
-                      <label>学号 / Student ID</label>
+                      <label htmlFor="auth-reg-sid">学号 / Student ID</label>
                       <input
+                        id="auth-reg-sid"
                         type="text"
                         required
                         placeholder="请输入您的学号（如 2026001）"
@@ -695,10 +731,14 @@ export default function Auth({ onAuthSuccess }: AuthProps) {
               )}
 
               <div className="f">
-                <label>邮箱 / Email</label>
+                <label htmlFor="auth-email">邮箱 / Email</label>
                 <input
+                  id="auth-email"
                   type="email"
                   required
+                  autoComplete="username"
+                  autoCapitalize="off"
+                  spellCheck={false}
                   placeholder="example@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -707,8 +747,9 @@ export default function Auth({ onAuthSuccess }: AuthProps) {
 
               {mode === 'reset' && (
                 <div className="f">
-                  <label>姓名 / Name</label>
+                  <label htmlFor="auth-reset-name">姓名 / Name</label>
                   <input
+                    id="auth-reset-name"
                     type="text"
                     required
                     placeholder="注册时填写的真实姓名"
@@ -722,14 +763,28 @@ export default function Auth({ onAuthSuccess }: AuthProps) {
               {mode !== 'reset' && (
                 <>
                   <div className="f">
-                    <label>密码 / Password</label>
-                    <input
-                      type="password"
-                      required
-                      placeholder="••••••••"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
+                    <label htmlFor="auth-password">密码 / Password</label>
+                    <div className="inp-wrap has-eye">
+                      <input
+                        id="auth-password"
+                        type={showPwd ? 'text' : 'password'}
+                        required
+                        autoComplete={isLogin ? 'current-password' : 'new-password'}
+                        placeholder="••••••••"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="eye-btn"
+                        aria-label={showPwd ? '隐藏密码' : '显示密码'}
+                        title={showPwd ? '隐藏密码' : '显示密码'}
+                        aria-pressed={showPwd}
+                        onClick={() => setShowPwd(v => !v)}
+                      >
+                        {showPwd ? <EyeOff /> : <Eye />}
+                      </button>
+                    </div>
                   </div>
                   {isLogin && (
                     <div className="right">

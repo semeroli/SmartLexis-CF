@@ -6,7 +6,8 @@ import {
   ChevronRight, BrainCircuit, Target, FileText,
   Loader2, ImageIcon, History, Square, ArrowRight,
   BarChart3, Activity, Volume2, Edit3, Trash2,
-  Bookmark, Library, LayoutDashboard, Menu, X, Sparkles, KeyRound
+  Bookmark, Library, LayoutDashboard, Menu, X, Sparkles, KeyRound,
+  Rocket, Star
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -16,11 +17,10 @@ import {
 } from 'recharts';
 import { motion, AnimatePresence } from 'framer-motion';
 import ReactMarkdown from 'react-markdown';
-import * as XLSX from 'xlsx';
-import { jsPDF } from 'jspdf';
-// html2canvas-pro 是 html2canvas 的替代版：支持 Tailwind v4 输出的 oklch / oklab / color-mix 颜色。
-// 原来的 html2canvas@1.4.1 不认识这些颜色格式，遇到就抛异常 —— 所以"导出 PDF"必然失败。
-import html2canvas from 'html2canvas-pro';
+// xlsx / jsPDF / html2canvas-pro 体积都不小（合计约 1.1MB），但只在「导出 PDF / 下载模板 / 导入成绩」
+// 这些点一下才用到的功能里出现 —— 所以全部改成用到时再动态 import()，首屏不再下载它们。
+// 注意：html2canvas-pro 是 html2canvas 的替代版（支持 Tailwind v4 的 oklch/color-mix），
+// 不能换回原来的 html2canvas@1.4.1。
 import { cn, formatDay } from './lib/utils';
 import { SCORE_ITEMS, LITERACY_MAX, modernReadingTotal, TOTAL_MAX } from './lib/score';
 import {
@@ -297,7 +297,7 @@ const Card = ({ title, subtitle, children, className, delay = 0, id }: any) => (
             {title}
           </h3>
         )}
-        {subtitle && <p className="mt-1.5 pl-3.5 text-[11px] font-bold uppercase tracking-widest text-slate-400">{subtitle}</p>}
+        {subtitle && <p className="mt-1.5 pl-3.5 text-xs font-bold uppercase tracking-widest text-slate-500">{subtitle}</p>}
       </div>
     )}
     {children}
@@ -309,17 +309,17 @@ const StatBox = ({ label, value, subValue, icon: Icon, colorClass, delay = 0 }: 
     initial={{ opacity: 0, scale: 0.95 }}
     animate={{ opacity: 1, scale: 1 }}
     transition={{ duration: 0.4, delay }}
-    className="group relative flex items-center gap-4 overflow-hidden rounded-3xl border border-slate-200/70 bg-white p-6 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-16px_rgba(16,24,40,0.14)] transition-all duration-300 hover:-translate-y-px hover:border-indigo-200/80 hover:shadow-[0_18px_44px_-16px_rgba(79,70,229,0.22)]"
+    className="group relative flex items-center gap-3 overflow-hidden rounded-3xl border border-slate-200/70 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-16px_rgba(16,24,40,0.14)] transition-all duration-300 hover:-translate-y-px hover:border-indigo-200/80 hover:shadow-[0_18px_44px_-16px_rgba(79,70,229,0.22)] md:gap-4 md:p-6"
   >
-    <div className={cn("flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ring-1 ring-black/[0.03] transition-transform duration-500 group-hover:scale-105", colorClass)}>
-      <Icon className="h-7 w-7" />
+    <div className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ring-1 ring-black/[0.03] transition-transform duration-500 group-hover:scale-105 md:h-14 md:w-14", colorClass)}>
+      <Icon className="h-5 w-5 md:h-7 md:w-7" />
     </div>
     <div className="min-w-0">
-      <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">{label}</p>
-      <div className="flex items-baseline gap-2">
+      <p className="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
         {/* 数字用"深→浅"竖向渐变，比纯黑更有体积感；tabular-nums 保证位数不跳动 */}
-        <span className="bg-gradient-to-br from-slate-900 to-slate-600 bg-clip-text text-2xl font-black tabular-nums text-transparent">{value}</span>
-        {subValue && <span className="text-xs font-bold text-emerald-500">{subValue}</span>}
+        <span className="bg-gradient-to-br from-slate-900 to-slate-600 bg-clip-text text-xl font-black tabular-nums text-transparent md:text-2xl">{value}</span>
+        {subValue && <span className="whitespace-nowrap text-[11px] font-bold text-emerald-600 md:text-xs">{subValue}</span>}
       </div>
     </div>
   </motion.div>
@@ -341,8 +341,8 @@ const GrowthCurve = ({ history }: { history: ScoreHistory[] }) => {
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-          <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94a3b8' }} />
-          <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: '#94a3b8' }} />
+          <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+          <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
           <Tooltip
             contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
           />
@@ -369,7 +369,7 @@ const InteractivePractice = ({ data }: { data: PracticeData }) => {
 
       {data.reading_material && (
         <div className="bg-white p-8 rounded-3xl border border-slate-100 shadow-sm">
-          <h5 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">阅读材料</h5>
+          <h5 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">阅读材料</h5>
           <div className="text-slate-700 leading-loose text-lg font-serif italic">
             {data.reading_material}
           </div>
@@ -434,7 +434,7 @@ const InteractivePractice = ({ data }: { data: PracticeData }) => {
                     >
                       <div className="mt-6 pt-6 border-t border-slate-100">
                         <div className="flex items-center gap-2 mb-3">
-                          <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">正确答案:</span>
+                          <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">正确答案:</span>
                           <span className="text-lg font-black text-emerald-500">{q.answer}</span>
                         </div>
                         <p className="text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-2xl">
@@ -460,48 +460,16 @@ const InteractivePractice = ({ data }: { data: PracticeData }) => {
           </div>
           <div className="space-y-4">
             <div>
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">写作要求</p>
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">写作要求</p>
               <p className="text-slate-700 leading-relaxed">{data.writing_task.requirement}</p>
             </div>
             <div className="bg-indigo-50/50 p-6 rounded-2xl">
-              <p className="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-2">写作指导</p>
+              <p className="text-xs font-bold text-indigo-600 uppercase tracking-widest mb-2">写作指导</p>
               <p className="text-indigo-900 text-sm leading-relaxed">{data.writing_task.guidance}</p>
             </div>
           </div>
         </div>
       )}
-    </div>
-  );
-};
-
-const ClassHeatmap = ({ students }: { students: Student[] }) => {
-  if (!students.length) return null;
-
-  const data = SCORE_ITEMS.map((t) => {
-    const avg = students.reduce((acc, s) => acc + t.get(s), 0) / students.length;
-    const rate = Math.round((avg / t.max) * 100);
-    return { name: t.label, rate };
-  });
-
-  return (
-    <div className="h-[300px] w-full mt-4">
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} layout="vertical">
-          <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
-          <XAxis type="number" domain={[0, 100]} hide />
-          <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b', fontWeight: 'bold' }} width={80} />
-          <Tooltip
-            cursor={{ fill: '#f8fafc' }}
-            contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-            formatter={(value) => [`${value}%`, '掌握率']}
-          />
-          <Bar dataKey="rate" radius={[0, 12, 12, 0]} barSize={24}>
-            {data.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={entry.rate >= 80 ? '#10b981' : entry.rate >= 60 ? '#6366f1' : '#f43f5e'} />
-            ))}
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
     </div>
   );
 };
@@ -545,11 +513,11 @@ const MaterialLibrary = ({ materials, onDelete }: { materials: WritingMaterial[]
             className="group relative rounded-3xl border border-slate-200/70 bg-white p-7 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-16px_rgba(16,24,40,0.14)] transition-all duration-500 hover:-translate-y-px hover:border-indigo-200/80 hover:shadow-[0_18px_44px_-16px_rgba(79,70,229,0.22)]"
           >
             <div className="flex justify-between items-start mb-4">
-              <span className="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-full text-[10px] font-black uppercase tracking-widest">{m.theme}</span>
-              <button onClick={() => onDelete(m.id)} className="p-2 text-slate-300 hover:text-rose-500 transition-colors opacity-0 group-hover:opacity-100"><Trash2 className="w-4 h-4" /></button>
+              <span className="px-3 py-1 bg-indigo-50 text-indigo-700 rounded-full text-[11px] font-black uppercase tracking-widest">{m.theme}</span>
+              <button onClick={() => onDelete(m.id)} aria-label={`删除素材：${m.source_title}`} title="删除素材" className="p-3 -m-1 text-slate-500 hover:text-rose-600 transition-colors md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"><Trash2 className="w-4 h-4" /></button>
             </div>
             <p className="text-slate-700 leading-loose font-serif italic text-lg mb-6">"{m.content}"</p>
-            <div className="flex items-center justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-500 uppercase tracking-widest">
               <span>来源: {m.source_title}</span>
               <span>{formatDay(m.created_at)}</span>
             </div>
@@ -557,7 +525,7 @@ const MaterialLibrary = ({ materials, onDelete }: { materials: WritingMaterial[]
         )) : (
           <div className="col-span-full py-24 text-center opacity-30">
             <Bookmark className="w-20 h-20 text-slate-300 mx-auto mb-4" />
-            <p className="text-base text-slate-400 font-black">暂无收藏素材，快去 AI 升格范文中看看吧</p>
+            <p className="text-base text-slate-500 font-black">暂无收藏素材，快去 AI 升格范文中看看吧</p>
           </div>
         )}
       </div>
@@ -813,6 +781,11 @@ export default function App() {
     }
 
     try {
+      // 点「导出 PDF」时才去下载这两个库（合计 ~900KB），首屏不再为它们买单
+      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+        import('html2canvas-pro'),
+        import('jspdf'),
+      ]);
       // 浏览器单张画布有大小上限，报告很长时降为 1 倍分辨率，避免截出空白图
       const scale = element.scrollHeight * 2 > 16000 ? 1 : 2;
       const canvas = await html2canvas(element, { scale, backgroundColor: '#ffffff' });
@@ -1539,7 +1512,8 @@ export default function App() {
     }
   };
 
-  const downloadTemplate = () => {
+  const downloadTemplate = async () => {
+    const XLSX = await import('xlsx');
     // 表头写上各项满分，老师填的时候心里有数。
     // 导入是按表头名字找列的，所以列的顺序可以随便调，
     // 也不存在"删掉某一列导致后面整行分数错位"的问题。
@@ -1561,8 +1535,9 @@ export default function App() {
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       try {
+        const XLSX = await import('xlsx');
         const data = new Uint8Array(event.target?.result as ArrayBuffer);
         const workbook = XLSX.read(data, { type: 'array' });
 
@@ -1702,17 +1677,23 @@ export default function App() {
     }));
   };
 
+  // 全看板唯一一套得分率分档：≥85% 良好 / 70–84% 待提升 / <70% 需关注。
+  // 原来「题型得分率排行」用 85/75/60、「知识点热力图」用 80/60 两套阈值，
+  // 同一个分数在两处显示成不同颜色；现已合并成这一处，且除颜色外同时给出文字档位。
+  const LEVEL = (rate: number) =>
+    rate >= 85
+      ? { label: '良好', bar: 'bg-emerald-500', text: 'text-emerald-700' }
+      : rate >= 70
+        ? { label: '待提升', bar: 'bg-amber-500', text: 'text-amber-700' }
+        : { label: '需关注', bar: 'bg-rose-500', text: 'text-rose-700' };
+
   const getTypePerformance = () => {
     if (!students.length) return [];
     return SCORE_ITEMS.map(t => {
       const avg = students.reduce((acc, s) => acc + t.get(s), 0) / students.length;
       const rate = Math.round((avg / t.max) * 100);
-      let color = 'bg-indigo-500';
-      if (rate >= 85) color = 'bg-emerald-500';
-      else if (rate >= 75) color = 'bg-emerald-400';
-      else if (rate >= 60) color = 'bg-amber-500';
-      else color = 'bg-rose-500';
-      return { label: t.label, val: rate, color };
+      const lv = LEVEL(rate);
+      return { label: t.label, val: rate, color: lv.bar, level: lv.label, levelText: lv.text };
     }).sort((a, b) => b.val - a.val);
   };
 
@@ -1771,7 +1752,7 @@ export default function App() {
           </div>
           <span className="text-[17px] font-bold tracking-tight">智语<span className="text-slate-400">·</span>SmartLexis</span>
         </div>
-        <button onClick={() => setIsSidebarOpen(true)} className="p-2 text-slate-500 hover:bg-slate-50 rounded-xl transition-all">
+        <button onClick={() => setIsSidebarOpen(true)} aria-label="打开菜单" title="打开菜单" className="p-3 text-slate-500 hover:bg-slate-50 rounded-xl transition-all">
           <Menu className="w-6 h-6" />
         </button>
       </div>
@@ -1802,10 +1783,10 @@ export default function App() {
                   </div>
                   <div className="min-w-0">
                     <div className="text-[16px] font-bold leading-none tracking-tight">智语</div>
-                    <div className="mt-1.5 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-slate-500">SmartLexis</div>
+                    <div className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">SmartLexis</div>
                   </div>
                 </div>
-                <button onClick={() => setIsSidebarOpen(false)} className="p-2 text-slate-400 hover:text-white"><X className="w-6 h-6" /></button>
+                <button onClick={() => setIsSidebarOpen(false)} aria-label="关闭菜单" title="关闭菜单" className="p-3 text-slate-400 hover:text-white"><X className="w-6 h-6" /></button>
               </div>
               <nav className="space-y-2 flex-1">
                 {user?.role === 'teacher' && (
@@ -1821,7 +1802,7 @@ export default function App() {
                 </button>
                 {user?.role === 'teacher' && (
                   <>
-                    <div className="pt-8 pb-3 px-5 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">数据中心</div>
+                    <div className="pt-8 pb-3 px-5 text-[11px] font-bold text-slate-400 uppercase tracking-[0.18em]">数据中心</div>
                     <button onClick={downloadTemplate} className="relative w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl border-l-2 border-transparent text-sm font-bold text-slate-400 transition-colors duration-300 hover:bg-white/[0.05] hover:text-white">
                       <Download className="w-5 h-5" /> 下载模板
                     </button>
@@ -1835,12 +1816,12 @@ export default function App() {
               <div className="mt-auto rounded-2xl border border-white/10 bg-white/[0.04] p-4">
                 <div className="flex items-center justify-between">
                   <div className="truncate mr-4">
-                    <p className="text-[10px] text-slate-500 uppercase tracking-widest mb-1 font-black">{user?.role === 'teacher' ? '教师' : '学生'}</p>
+                    <p className="text-[11px] text-slate-400 uppercase tracking-widest mb-1 font-bold">{user?.role === 'teacher' ? '教师' : '学生'}</p>
                     <p className="text-sm font-bold truncate">{user?.name}</p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    <button onClick={() => { setIsPwdModalOpen(true); setIsSidebarOpen(false); }} title="修改密码" aria-label="修改密码" className="p-2.5 text-slate-400 hover:text-indigo-300 transition-colors"><KeyRound className="w-5 h-5" /></button>
-                    <button onClick={handleLogout} title="退出登录" aria-label="退出登录" className="p-2.5 text-slate-400 hover:text-rose-400 transition-colors"><LogOut className="w-5 h-5" /></button>
+                    <button onClick={() => { setIsPwdModalOpen(true); setIsSidebarOpen(false); }} title="修改密码" aria-label="修改密码" className="p-3 text-slate-400 hover:text-indigo-300 transition-colors"><KeyRound className="w-5 h-5" /></button>
+                    <button onClick={handleLogout} title="退出登录" aria-label="退出登录" className="p-3 text-slate-400 hover:text-rose-400 transition-colors"><LogOut className="w-5 h-5" /></button>
                   </div>
                 </div>
               </div>
@@ -1864,7 +1845,7 @@ export default function App() {
               所以改成明确的两行字标（也是大厂后台常见的做法）。 */}
           <div className="min-w-0">
             <div className="text-[17px] font-bold leading-none tracking-tight">智语</div>
-            <div className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">SmartLexis</div>
+            <div className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">SmartLexis</div>
           </div>
         </div>
         <nav className="space-y-3 flex-1">
@@ -1881,7 +1862,7 @@ export default function App() {
           </button>
           {user?.role === 'teacher' && (
             <>
-              <div className="pt-8 pb-3 px-5 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em]">数据中心</div>
+              <div className="pt-8 pb-3 px-5 text-[11px] font-bold text-slate-400 uppercase tracking-[0.18em]">数据中心</div>
               <button onClick={downloadTemplate} className="relative w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl border-l-2 border-transparent text-sm font-bold text-slate-400 transition-colors duration-300 hover:bg-white/[0.05] hover:text-white">
                 <Download className="w-5 h-5" /> 下载模板
               </button>
@@ -1895,12 +1876,12 @@ export default function App() {
         <div className="relative mt-auto rounded-2xl border border-white/10 bg-white/[0.04] p-4">
           <div className="flex items-center justify-between mb-2">
             <div>
-              <p className="text-[10px] text-slate-500 uppercase tracking-widest mb-1 font-black">{user?.role === 'teacher' ? '教师' : '学生'}</p>
+              <p className="text-[11px] text-slate-400 uppercase tracking-widest mb-1 font-bold">{user?.role === 'teacher' ? '教师' : '学生'}</p>
               <p className="text-sm font-bold truncate max-w-[120px]">{user?.name}</p>
             </div>
             <div className="flex items-center gap-1 shrink-0">
-              <button onClick={() => setIsPwdModalOpen(true)} title="修改密码" aria-label="修改密码" className="p-2.5 text-slate-400 hover:text-indigo-300 transition-colors"><KeyRound className="w-5 h-5" /></button>
-              <button onClick={handleLogout} title="退出登录" aria-label="退出登录" className="p-2.5 text-slate-400 hover:text-rose-400 transition-colors"><LogOut className="w-5 h-5" /></button>
+              <button onClick={() => setIsPwdModalOpen(true)} title="修改密码" aria-label="修改密码" className="p-3 text-slate-400 hover:text-indigo-300 transition-colors"><KeyRound className="w-5 h-5" /></button>
+              <button onClick={handleLogout} title="退出登录" aria-label="退出登录" className="p-3 text-slate-400 hover:text-rose-400 transition-colors"><LogOut className="w-5 h-5" /></button>
             </div>
           </div>
         </div>
@@ -1909,26 +1890,26 @@ export default function App() {
       {/* Mobile Bottom Nav */}
       <nav className="fixed inset-x-0 bottom-0 z-50 flex h-20 items-center justify-around border-t border-slate-200/60 bg-white/85 px-3 pb-2 backdrop-blur-xl lg:hidden">
         {user?.role === 'teacher' && (
-          <button onClick={() => setView('teacher')} className={cn("flex flex-col items-center gap-1.5 px-4 py-2 rounded-2xl transition-all", view === 'teacher' ? "text-indigo-600" : "text-slate-400")}>
+          <button onClick={() => setView('teacher')} className={cn("flex flex-col items-center gap-1.5 px-4 py-2 rounded-2xl transition-all", view === 'teacher' ? "text-indigo-700" : "text-slate-500")}>
             <BarChart3 className="w-6 h-6" />
-            <span className="text-[10px] font-black uppercase tracking-widest">看板</span>
+            <span className="text-[11px] font-bold uppercase tracking-widest">看板</span>
           </button>
         )}
-        <button onClick={() => setView('student')} className={cn("flex flex-col items-center gap-1.5 px-4 py-2 rounded-2xl transition-all", view === 'student' ? "text-indigo-600" : "text-slate-400")}>
+        <button onClick={() => setView('student')} className={cn("flex flex-col items-center gap-1.5 px-4 py-2 rounded-2xl transition-all", view === 'student' ? "text-indigo-700" : "text-slate-500")}>
           <Activity className="w-6 h-6" />
-          <span className="text-[10px] font-black uppercase tracking-widest">诊断</span>
+          <span className="text-[11px] font-bold uppercase tracking-widest">诊断</span>
         </button>
-        <button onClick={() => setView('materials')} className={cn("flex flex-col items-center gap-1.5 px-4 py-2 rounded-2xl transition-all", view === 'materials' ? "text-indigo-600" : "text-slate-400")}>
+        <button onClick={() => setView('materials')} className={cn("flex flex-col items-center gap-1.5 px-4 py-2 rounded-2xl transition-all", view === 'materials' ? "text-indigo-700" : "text-slate-500")}>
           <Bookmark className="w-6 h-6" />
-          <span className="text-[10px] font-black uppercase tracking-widest">素材</span>
+          <span className="text-[11px] font-bold uppercase tracking-widest">素材</span>
         </button>
-        <button onClick={() => setIsPwdModalOpen(true)} className="flex flex-col items-center gap-1.5 px-4 py-2 rounded-2xl text-slate-400">
+        <button onClick={() => setIsPwdModalOpen(true)} className="flex flex-col items-center gap-1.5 px-4 py-2 rounded-2xl text-slate-500">
           <KeyRound className="w-6 h-6" />
-          <span className="text-[10px] font-black uppercase tracking-widest">密码</span>
+          <span className="text-[11px] font-bold uppercase tracking-widest">密码</span>
         </button>
-        <button onClick={handleLogout} className="flex flex-col items-center gap-1.5 px-4 py-2 rounded-2xl text-slate-400">
+        <button onClick={handleLogout} className="flex flex-col items-center gap-1.5 px-4 py-2 rounded-2xl text-slate-500">
           <LogOut className="w-6 h-6" />
-          <span className="text-[10px] font-black uppercase tracking-widest">退出</span>
+          <span className="text-[11px] font-bold uppercase tracking-widest">退出</span>
         </button>
       </nav>
 
@@ -1950,7 +1931,7 @@ export default function App() {
                       右边的「新增学生」按钮被挤出屏幕。改成窄屏占满、md 以上才固定 320。 */}
                   <div className="relative w-full md:w-80">
                     <Search className="w-5 h-5 absolute left-5 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input type="text" placeholder="搜索姓名或学号..." className="w-full pl-14 pr-6 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all shadow-sm" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                    <input type="search" aria-label="搜索学生姓名或学号" placeholder="搜索姓名或学号..." className="w-full pl-14 pr-6 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all shadow-sm" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                   </div>
                   <button
                     onClick={() => {
@@ -1968,20 +1949,20 @@ export default function App() {
                   ><Users className="w-6 h-6" /></button>
                 </div>
               </header>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                 <StatBox label="班级平均分" value={classStats.avg} subValue={students.length > 0 ? "实时计算" : "暂无数据"} icon={TrendingUp} colorClass="bg-indigo-50 text-indigo-600" delay={0.1} />
                 <StatBox label="及格率 (90+)" value={`${classStats.passRate}%`} subValue={classStats.passRate >= 80 ? "表现优秀" : "需提升"} icon={CheckCircle2} colorClass="bg-emerald-50 text-emerald-600" delay={0.2} />
                 <StatBox label="优秀率 (120+)" value={`${classStats.excellentRate}%`} subValue={classStats.excellentRate >= 20 ? "稳定" : "待突破"} icon={Award} colorClass="bg-amber-50 text-amber-600" delay={0.3} />
                 <StatBox label="待关注人数" value={classStats.attentionCount} subValue="需辅导" icon={AlertCircle} colorClass="bg-rose-50 text-rose-600" delay={0.4} />
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <Card title="分数段分布" subtitle="全班成绩正态分布" className="lg:col-span-2" delay={0.5}>
+                <Card title="分数段分布" subtitle={`全班成绩正态分布 · 班级平均 ${classStats.avg} 分`} className="lg:col-span-2" delay={0.5}>
                   <div className="h-[360px] mt-6">
                     <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                       <BarChart data={getScoreDistribution()}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                        <XAxis dataKey="range" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8', fontWeight: 600 }} />
-                        <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8', fontWeight: 600 }} />
+                        <XAxis dataKey="range" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b', fontWeight: 600 }} />
+                        <YAxis axisLine={false} tickLine={false} allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b', fontWeight: 600 }} />
                         <Tooltip cursor={{ fill: '#f8fafc' }} contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 20px 50px rgba(0,0,0,0.05)' }} />
                         <Bar dataKey="count" fill="#6366f1" radius={[12, 12, 0, 0]} barSize={50}>
                           {[0, 1, 2, 3, 4, 5].map((_, index) => <Cell key={`cell-${index}`} fill={index === 5 ? '#f43f5e' : '#6366f1'} fillOpacity={0.8} />)}
@@ -1990,35 +1971,46 @@ export default function App() {
                     </ResponsiveContainer>
                   </div>
                 </Card>
-                <Card title="题型得分率排行" subtitle="全班平均表现" delay={0.6}>
-                  <div className="space-y-8 mt-6">
+                <Card title="各模块得分率" subtitle="全班平均得分率（满分占比）" delay={0.6}>
+                  <div className="space-y-6 mt-6">
                     {getTypePerformance().map(item => (
                       <div key={item.label}>
-                        <div className="flex justify-between text-xs font-black mb-3"><span className="text-slate-600">{item.label}</span><span className="text-slate-900">{item.val}%</span></div>
+                        <div className="flex items-center justify-between gap-2 text-xs font-black mb-2.5">
+                          <span className="text-slate-600">{item.label}</span>
+                          <span className="flex items-center gap-2">
+                            <span className={cn("text-[11px] font-bold", item.levelText)}>{item.level}</span>
+                            <span className="text-slate-900 tabular-nums">{item.val}%</span>
+                          </span>
+                        </div>
                         <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
                           <motion.div initial={{ width: 0 }} animate={{ width: `${item.val}%` }} transition={{ duration: 1, delay: 0.8 }} className={cn("h-full rounded-full", item.color)} />
                         </div>
                       </div>
                     ))}
+                    <p className="pt-2 text-[11px] leading-relaxed text-slate-500">分档口径：≥85% 良好 · 70–84% 待提升 · &lt;70% 需关注</p>
                   </div>
                 </Card>
               </div>
-              <Card title="知识点掌握热力图" subtitle="全班薄弱环节分布" delay={0.65} className="mb-8">
-                <ClassHeatmap students={students} />
-              </Card>
               <Card title="学生成绩明细" subtitle={`共 ${filteredStudents.length} 条记录`} delay={0.7}>
                 <div className="overflow-x-auto mt-6">
                   <table className="w-full text-left">
                     <thead>
-                      <tr className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] border-b border-slate-100">
+                      <tr className="text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-100">
                         <th className="pb-6">排名</th><th className="pb-6">姓名</th><th className="pb-6 text-center">选择</th><th className="pb-6 text-center">现代文</th><th className="pb-6 text-center">文言文</th><th className="pb-6 text-center">作文</th><th className="pb-6 text-right">总分</th><th className="pb-6 text-center">操作</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-50">
+                      {filteredStudents.length === 0 && (
+                        <tr>
+                          <td colSpan={8} className="py-12 text-center text-sm font-bold text-slate-500">
+                            {students.length === 0 ? '还没有学生数据：点右上角「新增学生」，或在左侧「成绩导入」上传成绩表。' : '没有匹配的学生，换个关键词试试。'}
+                          </td>
+                        </tr>
+                      )}
                       {filteredStudents.map((s, idx) => (
                         <tr key={s.id} className="group hover:bg-slate-50/80 transition-all duration-300">
-                          <td className="py-6 text-sm font-black text-slate-300">#{(idx + 1).toString().padStart(2, '0')}</td>
-                          <td className="py-6"><div className="font-black text-slate-900 text-base">{s.name}</div><div className="text-[10px] text-slate-400 font-bold tracking-wider">{s.id}</div></td>
+                          <td className="py-6 text-sm font-black text-slate-500">#{(idx + 1).toString().padStart(2, '0')}</td>
+                          <td className="py-6"><div className="font-black text-slate-900 text-base">{s.name}</div><div className="text-xs text-slate-500 font-bold tracking-wider">{s.id}</div></td>
                           <td className="py-6 text-center text-sm font-bold text-slate-600">{s.choice}</td>
                           <td className="py-6 text-center text-sm font-bold text-slate-600">{s.modernReading}</td>
                           <td className="py-6 text-center text-sm font-bold text-slate-600">{s.classicReading}</td>
@@ -2026,9 +2018,9 @@ export default function App() {
                           <td className="py-6 text-right"><span className="px-4 py-2 bg-slate-900 text-white rounded-xl text-sm font-black shadow-lg shadow-slate-900/10">{s.total}</span></td>
                           <td className="py-6">
                             <div className="flex items-center justify-center gap-1">
-                              <button onClick={() => { setSelectedStudentId(s.id); setView('student'); }} className="p-2.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all"><ChevronRight className="w-5 h-5" /></button>
-                              <button onClick={() => { setEditingStudent(s); setIsEditModalOpen(true); }} className="p-2.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all"><Edit3 className="w-5 h-5" /></button>
-                              <button onClick={() => s.dbId && handleDeleteStudent(s.dbId)} className="p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"><Trash2 className="w-5 h-5" /></button>
+                              <button onClick={() => { setSelectedStudentId(s.id); setView('student'); }} aria-label={`查看 ${s.name} 的诊断`} title="查看诊断" className="p-3 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all"><ChevronRight className="w-5 h-5" /></button>
+                              <button onClick={() => { setEditingStudent(s); setIsEditModalOpen(true); }} aria-label={`编辑 ${s.name} 的成绩`} title="编辑成绩" className="p-3 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-xl transition-all"><Edit3 className="w-5 h-5" /></button>
+                              <button onClick={() => s.dbId && handleDeleteStudent(s.dbId)} aria-label={`删除 ${s.name}`} title="删除" className="p-3 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"><Trash2 className="w-5 h-5" /></button>
                             </div>
                           </td>
                         </tr>
@@ -2042,7 +2034,7 @@ export default function App() {
             <motion.div key="materials" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-10">
               <header className="flex items-center gap-8">
                 {user?.role === 'teacher' && (
-                  <button onClick={() => setView('teacher')} className="w-14 h-14 shrink-0 flex items-center justify-center bg-white border border-slate-200 rounded-[24px] hover:bg-slate-50 transition-all shadow-sm hover:shadow-md"><ArrowRight className="w-6 h-6 rotate-180" /></button>
+                  <button onClick={() => setView('teacher')} aria-label="返回班级看板" title="返回班级看板" className="w-14 h-14 shrink-0 flex items-center justify-center bg-white border border-slate-200 rounded-[24px] hover:bg-slate-50 transition-all shadow-sm hover:shadow-md"><ArrowRight className="w-6 h-6 rotate-180" /></button>
                 )}
                 <div>
                   <h1 className="text-4xl font-black text-slate-900 tracking-tighter">{user?.role === 'teacher' ? '学生素材库' : '我的素材库'}</h1>
@@ -2053,25 +2045,25 @@ export default function App() {
             </motion.div>
           ) : (
             <motion.div key="student" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-10">
-              <header className="flex items-center justify-between">
-                <div className="flex items-center gap-8">
+              <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div className="flex items-start gap-4 md:items-center md:gap-8">
                   {user?.role === 'teacher' && (
-                    <button onClick={() => setView('teacher')} className="w-14 h-14 flex items-center justify-center bg-white border border-slate-200 rounded-[24px] hover:bg-slate-50 transition-all shadow-sm hover:shadow-md"><ArrowRight className="w-6 h-6 rotate-180" /></button>
+                    <button onClick={() => setView('teacher')} aria-label="返回班级看板" title="返回班级看板" className="w-14 h-14 shrink-0 flex items-center justify-center bg-white border border-slate-200 rounded-[24px] hover:bg-slate-50 transition-all shadow-sm hover:shadow-md"><ArrowRight className="w-6 h-6 rotate-180" /></button>
                   )}
-                  <div>
-                    <h1 className="text-4xl font-black text-slate-900 tracking-tighter">{user?.role === 'student' ? '我的诊断报告' : `${selectedStudent.name} 的诊断报告`}</h1>
-                    <div className="flex items-center gap-4 mt-3">
-                      <span className="text-[10px] font-black bg-indigo-100 text-indigo-700 px-4 py-1.5 rounded-full uppercase tracking-[0.15em]">学号: {selectedStudent.id}</span>
-                      <span className="text-[10px] font-black bg-slate-100 text-slate-600 px-4 py-1.5 rounded-full uppercase tracking-[0.15em]">2026年春季月考</span>
-                      <button onClick={() => exportToPDF('student-report', `${selectedStudent.name}_全项学情报告.pdf`)} className="flex items-center gap-2 px-4 py-1.5 bg-white border border-slate-200 rounded-full text-[10px] font-black text-slate-500 hover:bg-slate-50 transition-all uppercase tracking-widest">
-                        <Download className="w-3 h-3" /> 导出 PDF 报告
+                  <div className="min-w-0">
+                    <h1 className="text-3xl font-black text-slate-900 tracking-tight md:text-4xl">{user?.role === 'student' ? '我的诊断报告' : `${selectedStudent.name}的诊断报告`}</h1>
+                    <div className="flex flex-wrap items-center gap-2 md:gap-4 mt-3">
+                      <span className="whitespace-nowrap text-xs font-bold bg-indigo-100 text-indigo-700 px-4 py-1.5 rounded-full tracking-[0.08em]">学号：{selectedStudent.id}</span>
+                      <span className="whitespace-nowrap text-xs font-bold bg-slate-100 text-slate-600 px-4 py-1.5 rounded-full tracking-[0.08em]">2026年春季月考</span>
+                      <button onClick={() => exportToPDF('student-report', `${selectedStudent.name}_全项学情报告.pdf`)} className="inline-flex min-h-[44px] whitespace-nowrap items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all tracking-wider">
+                        <Download className="w-4 h-4" /> 导出 PDF 报告
                       </button>
                     </div>
                   </div>
                 </div>
                 <div className="text-right">
                   <div className="text-6xl font-black text-indigo-600 leading-none tracking-tighter">{selectedStudent.total}</div>
-                  <div className="text-[10px] text-slate-400 font-black uppercase tracking-[0.3em] mt-3">Total Score</div>
+                  <div className="text-xs text-slate-500 font-bold uppercase tracking-[0.3em] mt-3">总分</div>
                 </div>
               </header>
 
@@ -2086,14 +2078,14 @@ export default function App() {
                         <div className="w-12 h-12 bg-emerald-100 rounded-[20px] flex items-center justify-center"><PenTool className="w-6 h-6 text-emerald-600" /></div>
                         <div><h3 className="text-xl font-bold text-slate-900">AI 作文深度诊断</h3><p className="text-xs text-slate-500 font-bold">多维度自动阅卷与修改建议</p></div>
                       </div>
-                      {essayAnalysis && <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest"><History className="w-4 h-4" /> {formatDay(essayAnalysis.date)}</div>}
+                      {essayAnalysis && <div className="flex items-center gap-2 text-xs font-bold text-slate-500 uppercase tracking-widest"><History className="w-4 h-4" /> {formatDay(essayAnalysis.date)}</div>}
                     </div>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
                       <div className="space-y-8">
                         <div className="space-y-6">
                           <div className="relative">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 block ml-1">作文题目 / Essay Title</label>
-                            <input type="text" placeholder="请输入作文题目..." className="w-full px-6 py-4 bg-white border border-slate-200 rounded-[24px] text-sm font-bold outline-none focus:ring-8 focus:ring-emerald-500/5 focus:border-emerald-500 transition-all shadow-sm" value={essayTitle} onChange={(e) => setEssayTitle(e.target.value)} />
+                            <label htmlFor="essay-title" className="text-xs font-bold text-slate-500 uppercase tracking-[0.2em] mb-3 block ml-1">作文题目 / Essay Title</label>
+                            <input id="essay-title" type="text" placeholder="请输入作文题目..." className="w-full px-6 py-4 bg-white border border-slate-200 rounded-[24px] text-sm font-bold outline-none focus:ring-8 focus:ring-emerald-500/5 focus:border-emerald-500 transition-all shadow-sm" value={essayTitle} onChange={(e) => setEssayTitle(e.target.value)} />
                           </div>
                           <div className="grid grid-cols-3 gap-4">
                             {essayImages.map((img, idx) => (
@@ -2103,14 +2095,14 @@ export default function App() {
                                   setEssayImages(prev => prev.filter((_, i) => i !== idx));
                                   // 图变了，识别结果就作废：不能拿着旧文字去批阅新照片
                                   setOcrText(''); setOcrHandwriting(''); setOcrWarning(''); setOcrModel('');
-                                }} className="absolute top-3 right-3 p-2 bg-rose-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-all shadow-xl"><AlertCircle className="w-4 h-4" /></button>
+                                }} aria-label="移除这张作文照片" title="移除" className="absolute top-3 right-3 p-3 bg-rose-500 text-white rounded-full transition-all shadow-xl md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"><AlertCircle className="w-4 h-4" /></button>
                               </motion.div>
                             ))}
                             {/* ✅ 修复：上传上限改为 2 张，与后端对齐 */}
                             {essayImages.length < 2 && (
                               <label className="aspect-[3/4] rounded-[24px] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center gap-3 cursor-pointer hover:border-emerald-400 hover:bg-emerald-50 transition-all group">
                                 <ImageIcon className="w-10 h-10 text-slate-300 group-hover:text-emerald-400 transition-colors" />
-                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">添加图片</span>
+                                <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">添加图片</span>
                                 <input type="file" accept="image/*" multiple className="hidden" onChange={handleEssayImageUpload} />
                               </label>
                             )}
@@ -2130,33 +2122,35 @@ export default function App() {
                         {ocrText ? (
                           <div className="rounded-[24px] border border-emerald-100 bg-emerald-50/40 p-5 space-y-4">
                             <div className="flex items-center justify-between gap-3">
-                              <span className="text-[10px] font-black text-emerald-700 uppercase tracking-[0.2em]">
+                              <span className="text-xs font-bold text-emerald-700 uppercase tracking-[0.2em]">
                                 ② 核对原文
                               </span>
-                              <span className="text-[10px] font-bold text-slate-400">
+                              <span className="text-xs font-bold text-slate-500">
                                 {ocrText.length} 字{ocrModel ? ` · ${ocrModel.split('/').pop()}` : ''}
                               </span>
                             </div>
-                            <p className="text-[11px] text-slate-500 leading-relaxed">
+                            <p className="text-xs text-slate-500 leading-relaxed">
                               下面是 AI 认出来的原文。<strong className="text-slate-700">手写体难免认错字，请顺手改一下</strong>
                               —— 改完再批阅，评分才准。认错一个字而没改，后面的点评就跟着错了。
                             </p>
                             {ocrWarning && (
-                              <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-relaxed">
+                              <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-relaxed">
                                 {ocrWarning}
                               </p>
                             )}
                             <textarea
+                              aria-label="识别出的作文原文，可修改"
                               value={ocrText}
                               onChange={(e) => setOcrText(e.target.value)}
                               placeholder="识别出的作文原文"
                               className="w-full h-52 p-4 bg-white border border-slate-200 rounded-[20px] text-sm leading-relaxed outline-none focus:ring-8 focus:ring-emerald-500/5 focus:border-emerald-500 transition-all custom-scrollbar resize-none"
                             />
                             <div className="flex items-center gap-3">
-                              <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] whitespace-nowrap">
+                              <label htmlFor="ocr-handwriting" className="text-xs font-bold text-slate-500 uppercase tracking-[0.2em] whitespace-nowrap">
                                 卷面
                               </label>
                               <input
+                                id="ocr-handwriting"
                                 type="text"
                                 value={ocrHandwriting}
                                 onChange={(e) => setOcrHandwriting(e.target.value)}
@@ -2176,7 +2170,7 @@ export default function App() {
                             </button>
                           </div>
                         ) : (
-                          <p className="text-[11px] text-slate-400 leading-relaxed text-center">
+                          <p className="text-xs text-slate-500 leading-relaxed text-center">
                             上传作文照片后，先点上面的「① 扫描识别文字」，
                             <br />
                             核对并改好原文，再点「② 开始批阅」。
@@ -2184,7 +2178,7 @@ export default function App() {
                         )}
                       </div>
 
-                      <div className="relative flex min-h-[450px] flex-col overflow-hidden rounded-3xl border border-slate-200/70 bg-white p-7 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-16px_rgba(16,24,40,0.14)]">
+                      <div className="relative flex min-h-[240px] flex-col overflow-hidden rounded-3xl border border-slate-200/70 bg-white p-7 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_8px_24px_-16px_rgba(16,24,40,0.14)] lg:min-h-[450px]">
                         {isAnalyzingEssay ? (
                           <div className="flex-1 flex flex-col items-center justify-center text-center space-y-6">
                             <div className="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center animate-bounce"><Sparkles className="w-10 h-10 text-emerald-600" /></div>
@@ -2200,17 +2194,17 @@ export default function App() {
                             <ReactMarkdown>{essayAnalysis.analysis}</ReactMarkdown>
                           </div>
                         ) : ocrText ? (
-                          <div className="flex-1 flex flex-col items-center justify-center text-center space-y-4 opacity-60">
-                            <FileText className="w-20 h-20 text-emerald-300" />
+                          <div className="flex-1 flex flex-col items-center justify-center text-center space-y-4">
+                            <FileText className="w-20 h-20 text-emerald-400" />
                             <p className="text-base text-emerald-700 font-black">文字已识别</p>
                             <p className="text-xs text-slate-500 font-bold leading-relaxed max-w-[240px]">
                               请在左边核对原文、改正认错的字，然后点「② 开始批阅」
                             </p>
                           </div>
                         ) : (
-                          <div className="flex-1 flex flex-col items-center justify-center text-center space-y-4 opacity-30">
+                          <div className="flex-1 flex flex-col items-center justify-center text-center space-y-4">
                             <FileText className="w-20 h-20 text-slate-300" />
-                            <p className="text-base text-slate-400 font-black">暂无分析报告，请先上传作文并识别文字</p>
+                            <p className="text-base text-slate-500 font-black">暂无分析报告，请先上传作文并识别文字</p>
                           </div>
                         )}
                       </div>
@@ -2253,14 +2247,14 @@ export default function App() {
                       ) : isGenerating ? (
                         <div className="flex items-center justify-center py-10"><Loader2 className="w-8 h-8 animate-spin text-indigo-500" /></div>
                       ) : (
-                        <p className="text-slate-400 italic">点击右上角按钮，让 AI 为您生成专属学习处方。</p>
+                        <p className="text-slate-500 italic">点上方「生成处方」，让 AI 为您生成专属学习处方。</p>
                       )}
                     </div>
                   </Card>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                  <Card title="🚀 专项提分练习" subtitle="巩固薄弱知识点" delay={0.3}>
+                  <Card title={<span className="flex items-center gap-2"><Rocket className="h-5 w-5 text-indigo-500" aria-hidden="true" />专项提分练习</span>} subtitle="巩固薄弱知识点" delay={0.3}>
                     {/* ⚠️ 这里过去是 `disabled={isActionLoading || !aiPrescription || aiPrescription.includes("失败")}`。
                         禁用的按钮**不会触发 onClick**，所以老师点了以后连提示都弹不出来，
                         看到的正是「点击按键后无反应」（2026-10-10 实测确认）。
@@ -2272,7 +2266,7 @@ export default function App() {
                         : '开始专项练习'}
                     </button>
                     {!hasPrescription && !(isActionLoading && activeAction === 'practice') && (
-                      <p className="mt-3 text-[11px] leading-relaxed text-slate-500 text-center">
+                      <p className="mt-3 text-xs leading-relaxed text-slate-500 text-center">
                         {analysisFailed
                           ? '上次学情分析没成功 —— 请先重新点上方「智能学习处方」里的「生成处方」。'
                           : <>这份练习按学生的薄弱点出题，请先点上方「智能学习处方」卡里的 <strong className="text-indigo-600">「生成处方」</strong>。</>}
@@ -2281,7 +2275,7 @@ export default function App() {
                     {practiceData && <InteractivePractice data={practiceData} />}
                   </Card>
 
-                  <Card title="📖 范文升格赏析" subtitle="AI 生成升格范文与金句" delay={0.4}>
+                  <Card title={<span className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-emerald-600" aria-hidden="true" />范文升格赏析</span>} subtitle="AI 生成升格范文与金句" delay={0.4}>
                     {/* 同上：把"没批阅过作文"的静默禁用改成点击后明确提示（守卫在 fetchUpgradedEssay 里已有） */}
                     <button onClick={fetchUpgradedEssay} disabled={isActionLoading} className="w-full py-5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-[24px] font-black text-lg hover:from-emerald-700 hover:to-teal-700 transition-all flex items-center justify-center gap-4 shadow-2xl shadow-emerald-200 disabled:opacity-50">
                       {isActionLoading && activeAction === 'essay' ? <Loader2 className="w-6 h-6 animate-spin" /> : <Sparkles className="w-6 h-6" />}
@@ -2290,7 +2284,7 @@ export default function App() {
                         : '生成升格范文'}
                     </button>
                     {!essayAnalysis && !(isActionLoading && activeAction === 'essay') && (
-                      <p className="mt-3 text-[11px] leading-relaxed text-slate-500 text-center">
+                      <p className="mt-3 text-xs leading-relaxed text-slate-500 text-center">
                         升格要基于原文改，请先在左边「AI 作文深度诊断」里上传作文并完成批阅。
                       </p>
                     )}
@@ -2317,13 +2311,13 @@ export default function App() {
 
                         {goldenSentences.length > 0 && (
                           <div className="mt-8">
-                            <h4 className="text-lg font-bold text-slate-900 mb-4">🌟 金句收藏</h4>
+                            <h4 className="flex items-center gap-2 text-lg font-bold text-slate-900 mb-4"><Star className="h-5 w-5 text-amber-500" aria-hidden="true" />金句收藏</h4>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                               {goldenSentences.map((gs, idx) => (
                                 <div key={idx} className="bg-amber-50 p-5 rounded-2xl border border-amber-100">
                                   <p className="text-slate-800 font-serif italic mb-2">"{gs.content}"</p>
                                   <div className="flex justify-between items-center">
-                                    <span className="text-[10px] font-black text-amber-600 uppercase tracking-widest">{gs.theme}</span>
+                                    <span className="text-[11px] font-bold text-amber-700 uppercase tracking-widest">{gs.theme}</span>
                                     <button onClick={() => saveMaterial(gs.content, gs.theme, "AI升格范文")} className="text-xs font-bold text-emerald-600 hover:text-emerald-700">
                                       收藏到素材库
                                     </button>
@@ -2339,20 +2333,20 @@ export default function App() {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  <Card title="📜 历史诊断记录" subtitle="过往作文分析存档" className="lg:col-span-2" delay={0.5}>
+                  <Card title={<span className="flex items-center gap-2"><History className="h-5 w-5 text-slate-500" aria-hidden="true" />历史诊断记录</span>} subtitle="过往作文分析存档" className="lg:col-span-2" delay={0.5}>
                     <div className="space-y-4">
                       {analysisHistory.length > 0 ? analysisHistory.map((record, idx) => (
                         <div key={record.id} className="p-6 bg-slate-50 rounded-2xl border border-slate-100 hover:border-indigo-100 transition-all">
                           <div className="flex justify-between items-start mb-3">
                             <h4 className="font-bold text-slate-900">{record.title}</h4>
-                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{formatDay(record.date)}</span>
+                            <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">{formatDay(record.date)}</span>
                           </div>
                           <div className="prose prose-sm max-w-none text-slate-600 leading-relaxed line-clamp-3">
                             <ReactMarkdown>{record.analysis}</ReactMarkdown>
                           </div>
                         </div>
                       )) : (
-                        <div className="text-center py-12 text-slate-400">
+                        <div className="text-center py-12 text-slate-500">
                           <History className="w-12 h-12 mx-auto mb-4 opacity-30" />
                           <p className="font-black">暂无历史记录</p>
                         </div>
@@ -2360,7 +2354,7 @@ export default function App() {
                     </div>
                   </Card>
 
-                  <Card title="📊 成长曲线" subtitle="历次考试总分趋势" delay={0.6}>
+                  <Card title={<span className="flex items-center gap-2"><TrendingUp className="h-5 w-5 text-indigo-500" aria-hidden="true" />成长曲线</span>} subtitle="历次考试总分趋势" delay={0.6}>
                     <GrowthCurve history={scoreHistory} />
                   </Card>
                 </div>
@@ -2393,8 +2387,9 @@ export default function App() {
                 <div className="mb-8">
                   <div className="grid grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2">学号</label>
+                      <label htmlFor="edit-student-id" className="block text-xs font-bold text-slate-500 uppercase tracking-[0.2em] mb-2">学号</label>
                       <input
+                        id="edit-student-id"
                         type="text"
                         placeholder="例如 2026007"
                         value={editingStudent.id}
@@ -2403,8 +2398,9 @@ export default function App() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2">姓名</label>
+                      <label htmlFor="edit-student-name" className="block text-xs font-bold text-slate-500 uppercase tracking-[0.2em] mb-2">姓名</label>
                       <input
+                        id="edit-student-name"
                         type="text"
                         placeholder="学生姓名"
                         value={editingStudent.name}
@@ -2413,15 +2409,16 @@ export default function App() {
                       />
                     </div>
                   </div>
-                  <p className="text-xs font-bold text-slate-400 mt-3">学号与姓名要和成绩表里的一致，学生才能用这个学号注册账号。</p>
+                  <p className="text-xs font-bold text-slate-500 mt-3">学号与姓名要和成绩表里的一致，学生才能用这个学号注册账号。</p>
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-6">
                 {SCORE_INPUT_FIELDS.map(({ key, label }) => (
                   <div key={key}>
-                    <label className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2">{label}</label>
+                    <label htmlFor={`edit-score-${key}`} className="block text-xs font-bold text-slate-500 uppercase tracking-[0.2em] mb-2">{label}</label>
                     <input
+                      id={`edit-score-${key}`}
                       type="number"
                       value={(editingStudent as any)[key] || 0}
                       onChange={(e) => setEditingStudent({ ...editingStudent, [key]: parseInt(e.target.value) || 0 })}
@@ -2430,7 +2427,7 @@ export default function App() {
                   </div>
                 ))}
               </div>
-              <p className="text-xs font-bold text-slate-400 mt-4">每格后面的数字是该项满分，六项合计 150 分。「非连续性文本」已并入现代文阅读：现代文那一格直接填总分即可，非连续性留空。</p>
+              <p className="text-xs font-bold text-slate-500 mt-4">每格后面的数字是该项满分，六项合计 150 分。「非连续性文本」已并入现代文阅读：现代文那一格直接填总分即可，非连续性留空。</p>
               <div className="flex justify-end gap-4 mt-10">
                 <button onClick={() => setIsEditModalOpen(false)} className="px-8 py-4 bg-slate-100 text-slate-600 rounded-2xl font-black hover:bg-slate-200 transition-all">取消</button>
                 <button onClick={() => handleSaveStudent(editingStudent)} className="px-8 py-4 bg-indigo-600 text-white rounded-2xl font-black hover:bg-indigo-700 transition-all">保存</button>

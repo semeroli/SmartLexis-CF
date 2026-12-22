@@ -68,10 +68,10 @@ export default function ChangePasswordModal({ onClose }: ChangePasswordModalProp
             </div>
             <div>
               <h3 className="text-lg font-black text-slate-900">修改密码</h3>
-              <p className="text-[11px] text-slate-400 font-bold">改完其它设备需要重新登录</p>
+              <p className="text-xs text-slate-500 font-bold">改完其它设备需要重新登录</p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-700 transition-colors">
+          <button onClick={onClose} aria-label="关闭" title="关闭" className="p-3 text-slate-500 hover:text-slate-700 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -98,10 +98,12 @@ export default function ChangePasswordModal({ onClose }: ChangePasswordModalProp
         ) : (
           <form onSubmit={handleSubmit} className="p-8 space-y-5">
             <div>
-              <label className="block text-xs font-black text-slate-700 uppercase tracking-[0.15em] mb-2.5 ml-1">
+              <label htmlFor="pwd-old" className="block text-xs font-black text-slate-700 uppercase tracking-[0.15em] mb-2.5 ml-1">
                 原密码
               </label>
               <input
+                id="pwd-old"
+                autoComplete="current-password"
                 type="password"
                 required
                 autoFocus
@@ -112,10 +114,12 @@ export default function ChangePasswordModal({ onClose }: ChangePasswordModalProp
               />
             </div>
             <div>
-              <label className="block text-xs font-black text-slate-700 uppercase tracking-[0.15em] mb-2.5 ml-1">
+              <label htmlFor="pwd-new" className="block text-xs font-black text-slate-700 uppercase tracking-[0.15em] mb-2.5 ml-1">
                 新密码
               </label>
               <input
+                id="pwd-new"
+                autoComplete="new-password"
                 type="password"
                 required
                 placeholder="至少 6 位"
@@ -125,10 +129,12 @@ export default function ChangePasswordModal({ onClose }: ChangePasswordModalProp
               />
             </div>
             <div>
-              <label className="block text-xs font-black text-slate-700 uppercase tracking-[0.15em] mb-2.5 ml-1">
+              <label htmlFor="pwd-confirm" className="block text-xs font-black text-slate-700 uppercase tracking-[0.15em] mb-2.5 ml-1">
                 再输一遍新密码
               </label>
               <input
+                id="pwd-confirm"
+                autoComplete="new-password"
                 type="password"
                 required
                 placeholder="请输入新密码"
@@ -141,7 +147,7 @@ export default function ChangePasswordModal({ onClose }: ChangePasswordModalProp
             {error && (
               <div className="flex items-center gap-2 text-rose-500 bg-rose-50 p-3 rounded-xl">
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                <p className="text-[11px] font-bold">{error}</p>
+                <p className="text-xs font-bold">{error}</p>
               </div>
             )}
 

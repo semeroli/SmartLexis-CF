@@ -1,5 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
+
+/* 不再从 Google Fonts 拉 Inter / Playfair / JetBrains Mono：
+   大陆网络下 fonts.googleapis.com 经常超时，会阻塞首屏渲染几百毫秒到数秒。
+   改用系统字体栈：macOS / Windows / 手机都有合适的中文与等宽字体，零请求。 */
 
 /* Markdown 排版插件：AI 诊断报告里的标题层级、项目符号、段落间距全靠它。
    之前只写了 prose 类名但没装插件，产物 CSS 里 .prose 命中 0 次，
@@ -7,9 +10,9 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Playfair Display", serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-serif: ui-serif, Georgia, "Songti SC", "SimSun", "Noto Serif CJK SC", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 @layer base {
